@@ -4,7 +4,7 @@ import ProgressBar from '../components/common/ProgressBar';
 import ScreenBanner from '../components/common/ScreenBanner';
 import { useApp } from '../context/AppContext';
 import { AVATARS, getLevelInfo } from '../data/avatars';
-import { BADGES } from '../data/badges';
+import { BADGES, FEATURED_BADGES } from '../data/badges';
 import { LESSONS } from '../data/lessons';
 
 export default function ProgressScreen({ onNavigate }) {
@@ -145,14 +145,58 @@ export default function ProgressScreen({ onNavigate }) {
         </div>
       </div>
 
-      {/* Sticker Book */}
+      {/* Featured 4 Milestone Badges Collection */}
       <div className="section-label">
-        <span>Sticker Book ✨</span>
+        <span>Featured Badges 🏅</span>
+        <span className="chip purple">
+          {FEATURED_BADGES.filter((b) => state.unlockedBadges.includes(b.id)).length}/{FEATURED_BADGES.length}
+        </span>
+      </div>
+
+      <div className="grid-2" style={{ gap: 10 }}>
+        {FEATURED_BADGES.map((badge) => {
+          const unlocked = state.unlockedBadges.includes(badge.id);
+          const cur = badge.progress ? badge.progress(state) : unlocked ? 1 : 0;
+          const target = badge.target || 1;
+          return (
+            <div
+              key={badge.id}
+              className="card"
+              style={{
+                textAlign: 'center',
+                padding: '14px 10px',
+                background: unlocked ? badge.color : '#F8F5FD',
+                borderColor: unlocked ? '#FFFFFF' : '#EDE6F9',
+                boxShadow: unlocked ? '0 5px 0 rgba(59,51,85,0.08)' : 'none',
+                opacity: unlocked ? 1 : 0.72,
+              }}
+            >
+              <div
+                className={unlocked ? 'animate-float' : ''}
+                style={{ fontSize: 38, filter: unlocked ? 'none' : 'grayscale(1)', marginBottom: 4 }}
+              >
+                {badge.emoji}
+              </div>
+              <div className="display" style={{ fontSize: 14.5, fontWeight: 700, color: '#3B3355' }}>
+                {badge.title}
+              </div>
+              <div style={{ fontSize: 10.5, fontWeight: 700, color: '#635B80', margin: '3px 0 8px' }}>
+                {unlocked ? '🎉 Unlocked!' : badge.desc}
+              </div>
+              <ProgressBar value={unlocked ? target : cur} max={target} height={8} />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Full Achievement Collection */}
+      <div className="section-label">
+        <span>Achievement Collection ✨</span>
         <span className="chip yellow">{state.unlockedBadges.length}/{BADGES.length}</span>
       </div>
 
       <div className="grid-3">
-        {BADGES.map((badge) => {
+        {BADGES.filter((b) => !b.featured).map((badge) => {
           const unlocked = state.unlockedBadges.includes(badge.id);
           return (
             <div
