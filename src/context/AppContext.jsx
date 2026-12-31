@@ -68,41 +68,127 @@ function bumpWeekly(weekly = {}, patch = {}) {
   };
 }
 
+function safeNonNegInt(val, fallback = 0) {
+  const n = Number(val);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
+}
+
+function safeStringArray(val) {
+  return Array.isArray(val) ? val.filter((x) => typeof x === 'string') : [];
+}
+
+function sanitizeState(parsed) {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { ...DEFAULT_STATE, lastActiveDate: todayKey() };
+  }
+
+  const today = todayKey();
+  const rawProfile = parsed.profile && typeof parsed.profile === 'object' ? parsed.profile : {};
+  const rawSettings = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
+  const rawWins = parsed.gameWins && typeof parsed.gameWins === 'object' ? parsed.gameWins : {};
+  const rawStats = parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {};
+  const rawWeekly = parsed.weeklyActivity && typeof parsed.weeklyActivity === 'object' ? parsed.weeklyActivity : {};
+
+  let streak = Math.max(1, safeNonNegInt(parsed.streak, 1));
+  let dailyStarsToday = safeNonNegInt(parsed.dailyStarsToday, 0);
+
+  if (typeof parsed.lastActiveDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.lastActiveDate) && parsed.lastActiveDate !== today) {
+    const last = new Date(`${parsed.lastActiveDate}T00:00:00`);
+    const now = new Date(`${today}T00:00:00`);
+    const diffDays = Math.round((now - last) / (1000 * 60 * 60 * 24));
+    if (Number.isFinite(diffDays)) {
+      if (diffDays === 1) streak += 1;
+      else if (diffDays > 1) streak = 1;
+    }
+    dailyStarsToday = 0;
+  }
+
+  const gameWins = {};
+  for (const k of Object.keys(DEFAULT_STATE.gameWins)) {
+    gameWins[k] = safeNonNegInt(rawWins[k], 0);
+  }
+
+  const validThemes = ['light', 'dark'];
+  const validSizes = ['normal', 'large', 'xlarge'];
+  const rawVol = Number(rawSettings.volume);
+  const volume = Number.isFinite(rawVol) ? Math.max(0, Math.min(1, rawVol)) : 0.8;
+
+  const cleanWeekly = {};
+  for (const [dateKey, entry] of Object.entries(rawWeekly)) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && entry && typeof entry === 'object') {
+      cleanWeekly[dateKey] = {
+        stars: safeNonNegInt(entry.stars, 0),
+        lessons: safeNonNegInt(entry.lessons, 0),
+        games: safeNonNegInt(entry.games, 0),
+        attempted: safeNonNegInt(entry.attempted, 0),
+        correct: safeNonNegInt(entry.correct, 0),
+      };
+    }
+  }
+
+  const recentActivity = Array.isArray(parsed.recentActivity)
+    ? parsed.recentActivity
+        .filter((item) => item && typeof item === 'object' && typeof item.label === 'string')
+        .slice(0, 12)
+        .map((item, i) => ({
+          id: typeof item.id === 'string' ? item.id : `act-${i}`,
+          label: item.label.slice(0, 80),
+          stars: safeNonNegInt(item.stars, 0),
+          at: typeof item.at === 'string' ? item.at : '',
+        }))
+    : [];
+
+  return {
+    ...DEFAULT_STATE,
+    profile: {
+      name: typeof rawProfile.name === 'string' && rawProfile.name.trim() ? rawProfile.name.trim().slice(0, 18) : 'Explorer',
+      avatarId: typeof rawProfile.avatarId === 'string' ? rawProfile.avatarId : 'fox',
+      ageGroup: ['3-5', '6-8', '9-12'].includes(rawProfile.ageGroup) ? rawProfile.ageGroup : '6-8',
+      language: typeof rawProfile.language === 'string' ? rawProfile.language : 'en',
+    },
+    settings: {
+      sound: typeof rawSettings.sound === 'boolean' ? rawSettings.sound : true,
+      voice: typeof rawSettings.voice === 'boolean' ? rawSettings.voice : true,
+      volume,
+      haptics: typeof rawSettings.haptics === 'boolean' ? rawSettings.haptics : true,
+      use24Hour: typeof rawSettings.use24Hour === 'boolean' ? rawSettings.use24Hour : false,
+      theme: validThemes.includes(rawSettings.theme) ? rawSettings.theme : 'light',
+      textSize: validSizes.includes(rawSettings.textSize) ? rawSettings.textSize : 'normal',
+      animations: typeof rawSettings.animations === 'boolean' ? rawSettings.animations : true,
+    },
+    stars: safeNonNegInt(parsed.stars, 0),
+    streak,
+    lastActiveDate: today,
+    dailyStarsToday,
+    dailyGoal: Math.min(100, Math.max(10, safeNonNegInt(parsed.dailyGoal, 25))),
+    completedLessons: safeStringArray(parsed.completedLessons),
+    gameWins,
+    sandboxTaps: safeNonNegInt(parsed.sandboxTaps, 0),
+    unlockedBadges: safeStringArray(parsed.unlockedBadges),
+    recentActivity,
+    stats: {
+      attemptedQuestions: safeNonNegInt(rawStats.attemptedQuestions, 0),
+      correctAnswers: safeNonNegInt(rawStats.correctAnswers, 0),
+      incorrectAnswers: safeNonNegInt(rawStats.incorrectAnswers, 0),
+    },
+    weeklyActivity: cleanWeekly,
+  };
+}
+
 function loadInitialState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_STATE;
+    if (!raw) return { ...DEFAULT_STATE, lastActiveDate: todayKey() };
     const parsed = JSON.parse(raw);
-    const today = todayKey();
-    let streak = parsed.streak || 1;
-    let dailyStarsToday = parsed.dailyStarsToday || 0;
-
-    if (parsed.lastActiveDate && parsed.lastActiveDate !== today) {
-      const last = new Date(`${parsed.lastActiveDate}T00:00:00`);
-      const now = new Date(`${today}T00:00:00`);
-      const diffDays = Math.round((now - last) / (1000 * 60 * 60 * 24));
-      if (diffDays === 1) {
-        streak += 1;
-      } else if (diffDays > 1) {
-        streak = 1;
-      }
-      dailyStarsToday = 0;
-    }
-
-    return {
-      ...DEFAULT_STATE,
-      ...parsed,
-      profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
-      settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
-      gameWins: { ...DEFAULT_STATE.gameWins, ...(parsed.gameWins || {}) },
-      stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) },
-      weeklyActivity: parsed.weeklyActivity || {},
-      lastActiveDate: today,
-      streak,
-      dailyStarsToday,
-    };
+    return sanitizeState(parsed);
   } catch {
-    return DEFAULT_STATE;
+    // Safely discard corrupted JSON without crashing the app
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    return { ...DEFAULT_STATE, lastActiveDate: todayKey() };
   }
 }
 
