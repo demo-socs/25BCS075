@@ -32,6 +32,7 @@ const DEFAULT_STATE = {
     match_pairs: 0,
     routines: 0,
     order_time: 0,
+    duration: 0,
     elapsed: 0,
   },
   sandboxTaps: 0,

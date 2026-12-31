@@ -16,7 +16,8 @@ const GAME_LABELS = [
   { key: 'match_pairs', label: 'Match the Pair', emoji: '🃏' },
   { key: 'routines', label: 'Daily Routines', emoji: '🌞' },
   { key: 'order_time', label: 'Order the Times', emoji: '⏱️' },
-  { key: 'elapsed', label: 'Time Travel', emoji: '🚀' },
+  { key: 'duration', label: 'Elapsed Time', emoji: '⏳' },
+  { key: 'elapsed', label: 'Before & After', emoji: '🚀' },
 ];
 
 export default function ParentDashboardScreen({ onNavigate }) {
