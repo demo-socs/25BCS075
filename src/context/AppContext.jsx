@@ -21,6 +21,9 @@ const DEFAULT_STATE = {
     volume: 0.8,
     haptics: true,
     use24Hour: false,
+    theme: 'light', // 'light' | 'dark'
+    textSize: 'normal', // 'normal' | 'large' | 'xlarge'
+    animations: true,
   },
   stars: 0,
   streak: 1,
@@ -113,13 +116,22 @@ export function AppProvider({ children }) {
   useEffect(() => {
     try {
       if (Capacitor.isNativePlatform()) {
-        StatusBar.setStyle({ style: Style.Light }).catch(() => {});
-        StatusBar.setBackgroundColor({ color: '#FFF8EE' }).catch(() => {});
+        const isDark = state.settings.theme === 'dark';
+        StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(() => {});
+        StatusBar.setBackgroundColor({ color: isDark ? '#1E1B3A' : '#FBF8FF' }).catch(() => {});
       }
     } catch {
       // Running in web browser
     }
-  }, []);
+  }, [state.settings.theme]);
+
+  // Apply theme, text size, and animation preferences to root element
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-theme', state.settings.theme || 'light');
+    root.setAttribute('data-text-size', state.settings.textSize || 'normal');
+    root.setAttribute('data-animations', state.settings.animations === false ? 'off' : 'on');
+  }, [state.settings.theme, state.settings.textSize, state.settings.animations]);
 
   // Sync audio master volume, mute & voice preferences
   useEffect(() => {
@@ -287,6 +299,13 @@ export function AppProvider({ children }) {
     }));
   }, []);
 
+  const setSetting = useCallback((key, value) => {
+    setState((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, [key]: value },
+    }));
+  }, []);
+
   const resetProgress = useCallback(() => {
     setState({
       ...DEFAULT_STATE,
@@ -313,6 +332,7 @@ export function AppProvider({ children }) {
     updateProfile,
     setDailyGoal,
     toggleSetting,
+    setSetting,
     setVolume,
     resetProgress,
   }), [
@@ -329,6 +349,7 @@ export function AppProvider({ children }) {
     updateProfile,
     setDailyGoal,
     toggleSetting,
+    setSetting,
     setVolume,
     resetProgress,
   ]);

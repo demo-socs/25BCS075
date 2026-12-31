@@ -1261,3 +1261,161 @@ button.card:active {
     border: 1.5px solid #DCD2F2 !important;
   }
 }
+
+/* ================================================================
+   Accessibility & Personalization: Text Size, Animations & Dark Mode
+   ================================================================ */
+html[data-text-size='large'] {
+  font-size: 18px;
+}
+
+html[data-text-size='xlarge'] {
+  font-size: 20px;
+}
+
+html[data-animations='off'] *,
+html[data-animations='off'] *::before,
+html[data-animations='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+html[data-theme='dark'] {
+  --bg-canvas: #161329;
+  --bg-cream: #1E1A36;
+  --card-bg: #262143;
+  --card-soft: #2E2850;
+  --ink: #F5F2FF;
+  --ink-soft: #CFC7EB;
+  --ink-muted: #A99FD1;
+  --border: #3D3566;
+  --border-strong: #4F4580;
+  --shadow-card-lip: 0 5px 0 #18142C, 0 10px 22px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] body {
+  background: #161329;
+  color: #F5F2FF;
+}
+
+html[data-theme='dark'] .app-viewport {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 88% 12%, rgba(244, 114, 182, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 15% 88%, rgba(74, 222, 128, 0.12) 0%, transparent 42%),
+    #141126;
+}
+
+html[data-theme='dark'] .app-shell {
+  background: #1E1A36;
+  box-shadow:
+    0 26px 65px rgba(0, 0, 0, 0.55),
+    0 0 0 8px rgba(46, 40, 80, 0.9);
+}
+
+html[data-theme='dark'] .topbar,
+html[data-theme='dark'] .bottom-nav {
+  background: rgba(34, 29, 61, 0.96);
+  border-color: #3D3566;
+}
+
+html[data-theme='dark'] .topbar-title {
+  background: linear-gradient(90deg, #C4B5FD, #F9A8D4, #7DD3FC);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+html[data-theme='dark'] .card {
+  background: #262143;
+  border-color: #3D3566;
+  color: #F5F2FF;
+}
+
+html[data-theme='dark'] .card-blue {
+  background: linear-gradient(180deg, #1E324D 0%, #262143 100%);
+  border-color: #3B5F8A;
+  box-shadow: 0 5px 0 #162438;
+}
+
+html[data-theme='dark'] .card-purple {
+  background: linear-gradient(180deg, #322456 0%, #262143 100%);
+  border-color: #5B4394;
+  box-shadow: 0 5px 0 #1E1636;
+}
+
+html[data-theme='dark'] .card-pink {
+  background: linear-gradient(180deg, #43223F 0%, #262143 100%);
+  border-color: #7D3B6E;
+  box-shadow: 0 5px 0 #291527;
+}
+
+html[data-theme='dark'] .card-yellow {
+  background: linear-gradient(180deg, #3F341D 0%, #262143 100%);
+  border-color: #78602D;
+  box-shadow: 0 5px 0 #261F11;
+}
+
+html[data-theme='dark'] .card-green {
+  background: linear-gradient(180deg, #1D3B32 0%, #262143 100%);
+  border-color: #2E6A56;
+  box-shadow: 0 5px 0 #142922;
+}
+
+html[data-theme='dark'] .btn-soft,
+html[data-theme='dark'] .choice-btn,
+html[data-theme='dark'] .match-card,
+html[data-theme='dark'] .toggle-chip {
+  background: #2E2850;
+  border-color: #4F4580;
+  color: #F5F2FF;
+  box-shadow: 0 4px 0 #18142C;
+}
+
+html[data-theme='dark'] .segmented {
+  background: #1B1730;
+}
+
+html[data-theme='dark'] .segmented-btn {
+  color: #CFC7EB;
+}
+
+html[data-theme='dark'] .segmented-btn.active {
+  background: #3D3566;
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 #18142C;
+}
+
+html[data-theme='dark'] .progress-track {
+  background: #1A1630;
+  border-color: #3D3566;
+}
+
+html[data-theme='dark'] .modal-card {
+  background: #262143;
+  border-color: #5B4394;
+  color: #F5F2FF;
+}
+
+html[data-theme='dark'] input {
+  background: #1C1832 !important;
+  color: #F5F2FF !important;
+  border-color: #4F4580 !important;
+}
+
+html[data-theme='dark'] .display {
+  color: inherit;
+}
+
+html[data-theme='dark'] .screen-heading,
+html[data-theme='dark'] .section-label {
+  color: #F5F2FF;
+}
+
+html[data-theme='dark'] .screen-sub {
+  color: #CFC7EB;
+}
+
+html[data-theme='dark'] .decor-blob {
+  opacity: 0.16;
+}
