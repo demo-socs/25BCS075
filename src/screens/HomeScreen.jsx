@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, Play } from 'lucide-react';
+import { ChevronRight, Play, ShieldCheck, Settings } from 'lucide-react';
 import ClockMascot from '../components/common/ClockMascot';
 import ProgressBar from '../components/common/ProgressBar';
 import { useApp } from '../context/AppContext';
@@ -8,7 +8,7 @@ import { BADGES } from '../data/badges';
 import { getGreeting } from '../utils/timeHelpers';
 import { playTap } from '../utils/sound';
 
-export default function HomeScreen({ onOpenTab, onStartLesson, onStartGame }) {
+export default function HomeScreen({ onNavigate, onStartLesson }) {
   const { state } = useApp();
   const nextLesson = LESSONS.find((l) => !state.completedLessons.includes(l.id)) || LESSONS[0];
   const dailyPct = Math.min(100, Math.round((state.dailyStarsToday / state.dailyGoal) * 100));
@@ -30,7 +30,7 @@ export default function HomeScreen({ onOpenTab, onStartLesson, onStartGame }) {
       descColor: '#7C3AED',
       pill: `${state.completedLessons.length}/${LESSONS.length} done`,
       pillTone: 'purple',
-      action: () => onOpenTab('learn'),
+      action: () => onNavigate('learn'),
     },
     {
       id: 'practice',
@@ -42,7 +42,7 @@ export default function HomeScreen({ onOpenTab, onStartLesson, onStartGame }) {
       descColor: '#15803D',
       pill: 'Clock Lab',
       pillTone: 'green',
-      action: () => onOpenTab('sandbox'),
+      action: () => onNavigate('practice'),
     },
     {
       id: 'routine',
@@ -54,7 +54,7 @@ export default function HomeScreen({ onOpenTab, onStartLesson, onStartGame }) {
       descColor: '#B45309',
       pill: 'AM & PM',
       pillTone: 'yellow',
-      action: () => onStartGame('routines'),
+      action: () => onNavigate('routine'),
     },
     {
       id: 'challenges',
@@ -66,7 +66,7 @@ export default function HomeScreen({ onOpenTab, onStartLesson, onStartGame }) {
       descColor: '#BE185D',
       pill: `${totalGameWins} won`,
       pillTone: 'pink',
-      action: () => onOpenTab('play'),
+      action: () => onNavigate('challenges'),
     },
     {
       id: 'progress',
@@ -78,7 +78,7 @@ export default function HomeScreen({ onOpenTab, onStartLesson, onStartGame }) {
       descColor: '#0284C7',
       pill: `${state.unlockedBadges.length}/${BADGES.length} badges`,
       pillTone: 'blue',
-      action: () => onOpenTab('progress'),
+      action: () => onNavigate('rewards'),
     },
   ];
 
@@ -225,6 +225,24 @@ export default function HomeScreen({ onOpenTab, onStartLesson, onStartGame }) {
             </div>
           </button>
         ))}
+      </div>
+
+      {/* Grown-Up Quick Links: Parent Dashboard & Settings */}
+      <div className="grid-2" style={{ marginTop: 4 }}>
+        <button
+          className="btn btn-soft btn-sm"
+          style={{ color: '#7C3AED', borderColor: '#DDD6FE' }}
+          onClick={() => go(() => onNavigate('parent'))}
+        >
+          <ShieldCheck size={17} /> Parent Dashboard
+        </button>
+        <button
+          className="btn btn-soft btn-sm"
+          style={{ color: '#0284C7', borderColor: '#BAE6FD' }}
+          onClick={() => go(() => onNavigate('settings'))}
+        >
+          <Settings size={17} /> Settings
+        </button>
       </div>
     </div>
   );

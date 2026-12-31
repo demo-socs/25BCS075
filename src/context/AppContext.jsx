@@ -209,6 +209,11 @@ export function AppProvider({ children }) {
     }));
   }, []);
 
+  const setDailyGoal = useCallback((goal) => {
+    const safe = Math.min(100, Math.max(10, Math.round(Number(goal) || 25)));
+    setState((prev) => ({ ...prev, dailyGoal: safe }));
+  }, []);
+
   const toggleSetting = useCallback((key) => {
     setState((prev) => ({
       ...prev,
@@ -239,6 +244,7 @@ export function AppProvider({ children }) {
     recordGameWin,
     recordSandboxTap,
     updateProfile,
+    setDailyGoal,
     toggleSetting,
     resetProgress,
   }), [
@@ -252,6 +258,7 @@ export function AppProvider({ children }) {
     recordGameWin,
     recordSandboxTap,
     updateProfile,
+    setDailyGoal,
     toggleSetting,
     resetProgress,
   ]);

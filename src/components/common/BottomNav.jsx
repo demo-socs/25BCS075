@@ -1,27 +1,38 @@
 import React from 'react';
-import { Home, BookOpen, Gamepad2, Compass, Award } from 'lucide-react';
+import { Home, BookOpen, Compass, Gamepad2, Award } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { playTap } from '../../utils/sound';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', Icon: Home },
   { id: 'learn', label: 'Learn', Icon: BookOpen },
-  { id: 'play', label: 'Play', Icon: Gamepad2 },
-  { id: 'sandbox', label: 'Lab', Icon: Compass },
-  { id: 'progress', label: 'Awards', Icon: Award },
+  { id: 'practice', label: 'Practice', Icon: Compass },
+  { id: 'challenges', label: 'Games', Icon: Gamepad2 },
+  { id: 'rewards', label: 'Rewards', Icon: Award },
 ];
 
-export default function BottomNav({ activeTab, onChange }) {
+export default function BottomNav({ activeScreen, onChange }) {
   const { state } = useApp();
+
+  // Map sub-screens to their closest primary tab for clear visual feedback
+  const tabKey =
+    activeScreen === 'lesson'
+      ? 'learn'
+      : activeScreen === 'routine'
+        ? 'home'
+        : activeScreen === 'parent' || activeScreen === 'settings'
+          ? 'rewards'
+          : activeScreen;
 
   return (
     <nav className="bottom-nav" aria-label="Main navigation">
       {NAV_ITEMS.map(({ id, label, Icon }) => {
-        const active = activeTab === id;
+        const active = tabKey === id;
+        const cssClass = id === 'practice' ? 'sandbox' : id === 'challenges' ? 'play' : id === 'rewards' ? 'progress' : id;
         return (
           <button
             key={id}
-            className={`nav-item tab-${id} ${active ? 'active' : ''}`}
+            className={`nav-item tab-${cssClass} ${active ? 'active' : ''}`}
             onClick={() => {
               playTap(state.settings.sound);
               onChange(id);

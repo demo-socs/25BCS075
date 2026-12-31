@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
-import { Volume2, VolumeX, Smartphone, Trash2, Star, Flame, BookOpen, Check } from 'lucide-react';
+import { ShieldCheck, Settings, Star, Flame, BookOpen, Check } from 'lucide-react';
 import ProgressBar from '../components/common/ProgressBar';
-import ParentGateModal from '../components/common/ParentGateModal';
 import ScreenBanner from '../components/common/ScreenBanner';
 import { useApp } from '../context/AppContext';
 import { AVATARS, getLevelInfo } from '../data/avatars';
 import { BADGES } from '../data/badges';
 import { LESSONS } from '../data/lessons';
 
-export default function ProgressScreen() {
-  const { state, updateProfile, toggleSetting, resetProgress } = useApp();
+export default function ProgressScreen({ onNavigate }) {
+  const { state, updateProfile } = useApp();
   const [nameInput, setNameInput] = useState(state.profile.name);
   const [editingName, setEditingName] = useState(false);
-  const [showResetGate, setShowResetGate] = useState(false);
 
   const avatar = AVATARS.find((a) => a.id === state.profile.avatarId) || AVATARS[0];
   const { current, next, progressPct } = getLevelInfo(state.stars);
@@ -214,55 +212,16 @@ export default function ProgressScreen() {
         )}
       </div>
 
-      {/* Settings */}
-      <div className="section-label">Settings</div>
-      <div className="card card-blue stack" style={{ gap: 12 }}>
-        <div className="row-between">
-          <div className="row">
-            {state.settings.sound ? <Volume2 size={20} color="#0284C7" /> : <VolumeX size={20} color="#9288B0" />}
-            <span className="display" style={{ fontSize: 16, fontWeight: 600 }}>Sound & Chimes</span>
-          </div>
-          <button
-            className={`toggle-chip ${state.settings.sound ? 'on teal' : ''}`}
-            onClick={() => toggleSetting('sound')}
-          >
-            {state.settings.sound ? 'On' : 'Off'}
-          </button>
-        </div>
-
-        <div className="row-between">
-          <div className="row">
-            <Smartphone size={20} color="#7C3AED" />
-            <span className="display" style={{ fontSize: 16, fontWeight: 600 }}>Vibration Feedback</span>
-          </div>
-          <button
-            className={`toggle-chip ${state.settings.haptics ? 'on' : ''}`}
-            onClick={() => toggleSetting('haptics')}
-          >
-            {state.settings.haptics ? 'On' : 'Off'}
-          </button>
-        </div>
-
-        <div style={{ height: 2, background: '#BAE6FD', borderRadius: 99 }} />
-
-        <button
-          className="btn btn-soft btn-sm"
-          style={{ color: '#DB2777', borderColor: '#FBCFE8' }}
-          onClick={() => setShowResetGate(true)}
-        >
-          <Trash2 size={16} /> Reset Progress (Grown-Ups)
+      {/* Quick Navigation to Parent Dashboard & Settings */}
+      <div className="section-label">More Controls</div>
+      <div className="grid-2">
+        <button className="btn btn-primary" onClick={() => onNavigate && onNavigate('parent')}>
+          <ShieldCheck size={18} /> Parents
+        </button>
+        <button className="btn btn-blue" onClick={() => onNavigate && onNavigate('settings')}>
+          <Settings size={18} /> Settings
         </button>
       </div>
-
-      {showResetGate && (
-        <ParentGateModal
-          onConfirm={() => {
-            resetProgress();
-            setShowResetGate(false);
-          }}
-          onCancel={() => setShowResetGate(false)}
-        />
-      )}
     </div>
   );
 }

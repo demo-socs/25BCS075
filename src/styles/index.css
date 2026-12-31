@@ -1176,6 +1176,49 @@ button.card:active {
   animation: floatSlow 3.4s ease-in-out infinite;
 }
 
+/* TopBar Back Pill Button */
+.back-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 6px 12px 6px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--pastel-purple);
+  color: var(--pastel-purple-deep);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 0 var(--pastel-purple-mid);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.back-pill-btn:active {
+  transform: translateY(2px) scale(0.94);
+  box-shadow: 0 1px 0 var(--pastel-purple-mid);
+}
+
+/* Smooth Directional Page Transitions */
+.page-transition.slide-forward {
+  animation: pageSlideForward 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-transition.slide-back {
+  animation: pageSlideBack 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pageSlideForward {
+  from { opacity: 0; transform: translateX(22px) scale(0.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes pageSlideBack {
+  from { opacity: 0; transform: translateX(-22px) scale(0.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
