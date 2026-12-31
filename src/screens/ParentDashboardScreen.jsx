@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { ShieldCheck, CheckCircle2, Circle, Settings, Trash2, Lock, Minus, Plus } from 'lucide-react';
 import ScreenBanner from '../components/common/ScreenBanner';
+import ChildProfileCard from '../components/common/ChildProfileCard';
 import ProgressBar from '../components/common/ProgressBar';
 import ParentGateModal from '../components/common/ParentGateModal';
 import { useApp } from '../context/AppContext';
 import { LESSONS } from '../data/lessons';
 import { BADGES } from '../data/badges';
 import { getLevelInfo } from '../data/avatars';
+import { getAgeGroupInfo, getLanguageInfo } from '../data/profileOptions';
 
 const GAME_LABELS = [
   { key: 'set_clock', label: 'Set the Clock', emoji: '🕰️' },
@@ -17,13 +19,15 @@ const GAME_LABELS = [
 ];
 
 export default function ParentDashboardScreen({ onNavigate }) {
-  const { state, setDailyGoal, resetProgress } = useApp();
+  const { state, updateProfile, setDailyGoal, resetProgress } = useApp();
   const [unlocked, setUnlocked] = useState(false);
   const [showResetGate, setShowResetGate] = useState(false);
   const [gateInput, setGateInput] = useState('');
   const [gateError, setGateError] = useState(false);
 
   const { current } = getLevelInfo(state.stars);
+  const ageInfo = getAgeGroupInfo(state.profile.ageGroup);
+  const langInfo = getLanguageInfo(state.profile.language);
   const totalWins = Object.values(state.gameWins).reduce((sum, v) => sum + v, 0);
   const lessonPct = Math.round((state.completedLessons.length / LESSONS.length) * 100);
 
@@ -106,9 +110,17 @@ export default function ParentDashboardScreen({ onNavigate }) {
       <ScreenBanner
         tone="purple"
         pose="learn"
-        eyebrow="Unlocked • Grown-Up View"
+        eyebrow={`${ageInfo.emoji} ${ageInfo.label} • ${langInfo.flag} ${langInfo.native}`}
         title="Parent Dashboard"
         subtitle={`${state.profile.name} • Lv.${current.level} ${current.title}`}
+      />
+
+      {/* Inline Child Profile Editor */}
+      <ChildProfileCard
+        profile={state.profile}
+        soundEnabled={state.settings.sound}
+        hapticsEnabled={state.settings.haptics}
+        onSave={updateProfile}
       />
 
       {/* High-level Metrics */}

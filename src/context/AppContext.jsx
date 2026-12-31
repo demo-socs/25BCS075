@@ -12,6 +12,8 @@ const DEFAULT_STATE = {
   profile: {
     name: 'Explorer',
     avatarId: 'fox',
+    ageGroup: '6-8',
+    language: 'en',
   },
   settings: {
     sound: true,

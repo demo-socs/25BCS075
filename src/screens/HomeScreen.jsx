@@ -5,7 +5,7 @@ import ProgressBar from '../components/common/ProgressBar';
 import { useApp } from '../context/AppContext';
 import { LESSONS } from '../data/lessons';
 import { BADGES } from '../data/badges';
-import { getGreeting } from '../utils/timeHelpers';
+import { getAgeGroupInfo, getLocalizedWelcome } from '../data/profileOptions';
 import { playTap } from '../utils/sound';
 
 export default function HomeScreen({ onNavigate, onStartLesson }) {
@@ -13,6 +13,8 @@ export default function HomeScreen({ onNavigate, onStartLesson }) {
   const nextLesson = LESSONS.find((l) => !state.completedLessons.includes(l.id)) || LESSONS[0];
   const dailyPct = Math.min(100, Math.round((state.dailyStarsToday / state.dailyGoal) * 100));
   const totalGameWins = Object.values(state.gameWins).reduce((sum, v) => sum + v, 0);
+  const welcome = getLocalizedWelcome(state.profile.language);
+  const ageInfo = getAgeGroupInfo(state.profile.ageGroup);
 
   const go = (fn) => {
     playTap(state.settings.sound);
@@ -122,21 +124,35 @@ export default function HomeScreen({ onNavigate, onStartLesson }) {
             </span>
           </div>
 
-          <h1 className="screen-banner-title" style={{ fontSize: 25 }}>
-            {getGreeting()},<br />{state.profile.name}!
+          <h1 className="screen-banner-title" style={{ fontSize: 24 }}>
+            {welcome.greeting},<br />{state.profile.name}!
           </h1>
           <p className="screen-banner-sub" style={{ fontSize: 13.5, marginTop: 6 }}>
-            Welcome! Ready to have fun telling time today?
+            {welcome.tagline}
           </p>
 
-          <button
-            className="btn btn-amber btn-sm"
-            style={{ marginTop: 12 }}
-            onClick={() => go(() => onStartLesson(nextLesson.id))}
-          >
-            <Play size={15} fill="#78350F" />
-            {state.completedLessons.length === LESSONS.length ? 'Replay Lesson 1' : `Continue Lesson ${nextLesson.number}`}
-          </button>
+          <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>
+            <button
+              className="btn btn-amber btn-sm"
+              onClick={() => go(() => onStartLesson(nextLesson.id))}
+            >
+              <Play size={15} fill="#78350F" />
+              {state.completedLessons.length === LESSONS.length ? 'Replay Lesson 1' : `Continue Lesson ${nextLesson.number}`}
+            </button>
+            <button
+              className="chip"
+              onClick={() => go(() => onNavigate('settings'))}
+              style={{
+                background: 'rgba(255, 255, 255, 0.86)',
+                color: '#4C1D95',
+                padding: '6px 11px',
+                fontSize: 11.5,
+              }}
+              aria-label="Edit child profile"
+            >
+              {ageInfo.emoji} {ageInfo.label} • {welcome.info.flag}
+            </button>
+          </div>
         </div>
 
         <div className="animate-float screen-banner-mascot">
