@@ -39,6 +39,11 @@ const DEFAULT_STATE = {
   sandboxTaps: 0,
   unlockedBadges: [],
   recentActivity: [],
+  stats: {
+    attemptedQuestions: 0,
+    correctAnswers: 0,
+    incorrectAnswers: 0,
+  },
 };
 
 function loadInitialState() {
@@ -68,6 +73,7 @@ function loadInitialState() {
       profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
       gameWins: { ...DEFAULT_STATE.gameWins, ...(parsed.gameWins || {}) },
+      stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) },
       lastActiveDate: today,
       streak,
       dailyStarsToday,
@@ -207,6 +213,18 @@ export function AppProvider({ children }) {
     });
   }, [evaluateBadges]);
 
+  const recordAnswer = useCallback((isCorrect) => {
+    setState((prev) => {
+      const prevStats = prev.stats || DEFAULT_STATE.stats;
+      const stats = {
+        attemptedQuestions: prevStats.attemptedQuestions + 1,
+        correctAnswers: prevStats.correctAnswers + (isCorrect ? 1 : 0),
+        incorrectAnswers: prevStats.incorrectAnswers + (isCorrect ? 0 : 1),
+      };
+      return { ...prev, stats };
+    });
+  }, []);
+
   const updateProfile = useCallback((patch) => {
     setState((prev) => ({
       ...prev,
@@ -248,6 +266,7 @@ export function AppProvider({ children }) {
     completeLesson,
     recordGameWin,
     recordSandboxTap,
+    recordAnswer,
     updateProfile,
     setDailyGoal,
     toggleSetting,
@@ -262,6 +281,7 @@ export function AppProvider({ children }) {
     completeLesson,
     recordGameWin,
     recordSandboxTap,
+    recordAnswer,
     updateProfile,
     setDailyGoal,
     toggleSetting,

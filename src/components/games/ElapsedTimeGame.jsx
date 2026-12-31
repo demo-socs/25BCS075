@@ -61,7 +61,7 @@ function makeChallenge(difficulty) {
 }
 
 export default function ElapsedTimeGame({ difficulty = 'easy', onExit }) {
-  const { state, recordGameWin } = useApp();
+  const { state, recordGameWin, recordAnswer } = useApp();
   const [level, setLevel] = useState(difficulty);
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
@@ -81,6 +81,7 @@ export default function ElapsedTimeGame({ difficulty = 'easy', onExit }) {
     if (feedback === 'correct') return;
     setPickedKey(fmt(opt));
     if (timesMatch(opt, challenge.answer)) {
+      recordAnswer(true);
       playCorrect(state.settings.sound);
       hapticSuccess(state.settings.haptics);
       const earned = hadMistake ? 1 : starsPerRound;
@@ -89,6 +90,7 @@ export default function ElapsedTimeGame({ difficulty = 'easy', onExit }) {
       setFeedback('correct');
       setShowDemo(true);
     } else {
+      recordAnswer(false);
       playWrong(state.settings.sound);
       hapticError(state.settings.haptics);
       setHadMistake(true);

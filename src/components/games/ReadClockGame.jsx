@@ -29,7 +29,7 @@ function makeQuestion(difficulty, prevTarget = null) {
 }
 
 export default function ReadClockGame({ difficulty = 'easy', onExit }) {
-  const { state, recordGameWin } = useApp();
+  const { state, recordGameWin, recordAnswer } = useApp();
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
   const [starsEarned, setStarsEarned] = useState(0);
@@ -51,6 +51,7 @@ export default function ReadClockGame({ difficulty = 'easy', onExit }) {
     setPickedKey(keyOf(choice));
 
     if (isRight) {
+      recordAnswer(true);
       playCorrect(state.settings.sound);
       hapticSuccess(state.settings.haptics);
       const earned = hadMistake ? 1 : starsPerRound;
@@ -59,6 +60,7 @@ export default function ReadClockGame({ difficulty = 'easy', onExit }) {
       setRoundResults((prev) => [...prev, hadMistake ? 'retry' : 'first']);
       setFeedback('correct');
     } else {
+      recordAnswer(false);
       playWrong(state.settings.sound);
       hapticError(state.settings.haptics);
       setHadMistake(true);

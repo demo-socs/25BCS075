@@ -11,7 +11,7 @@ import { hapticSuccess, hapticError } from '../../utils/haptics';
 const TOTAL_ROUNDS = 5;
 
 export default function SetClockGame({ difficulty = 'easy', onExit }) {
-  const { state, recordGameWin } = useApp();
+  const { state, recordGameWin, recordAnswer } = useApp();
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
   const [target, setTarget] = useState(() => randomTimeForDifficulty(difficulty));
@@ -23,11 +23,13 @@ export default function SetClockGame({ difficulty = 'easy', onExit }) {
 
   const checkAnswer = () => {
     if (timesMatch(current, target)) {
+      recordAnswer(true);
       playCorrect(state.settings.sound);
       hapticSuccess(state.settings.haptics);
       setScore((s) => s + 1);
       setStatus('correct');
     } else {
+      recordAnswer(false);
       playWrong(state.settings.sound);
       hapticError(state.settings.haptics);
       setStatus('wrong');

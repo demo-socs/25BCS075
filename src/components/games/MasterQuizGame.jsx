@@ -116,7 +116,7 @@ const QUESTIONS = [
 ];
 
 export default function MasterQuizGame({ onExit }) {
-  const { state, recordGameWin } = useApp();
+  const { state, recordGameWin, recordAnswer } = useApp();
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState(null);
   const [answers, setAnswers] = useState([]); // { id, topic, emoji, correct }
@@ -132,9 +132,11 @@ export default function MasterQuizGame({ onExit }) {
     const isCorrect = optIdx === q.correctIndex;
 
     if (isCorrect) {
+      recordAnswer(true);
       playCorrect(state.settings.sound);
       hapticSuccess(state.settings.haptics);
     } else {
+      recordAnswer(false);
       playWrong(state.settings.sound);
       hapticError(state.settings.haptics);
     }

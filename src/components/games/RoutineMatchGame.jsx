@@ -14,7 +14,7 @@ import { hapticError, hapticSuccess } from '../../utils/haptics';
  * Supports BOTH drag-and-drop AND tap-to-match for effortless mobile/Android play.
  */
 export default function RoutineMatchGame({ onExit }) {
-  const { state, recordGameWin } = useApp();
+  const { state, recordGameWin, recordAnswer } = useApp();
   const [seed, setSeed] = useState(0);
 
   const activities = useMemo(() => [...DAILY_ROUTINES], []);
@@ -40,6 +40,7 @@ export default function RoutineMatchGame({ onExit }) {
     const activity = DAILY_ROUTINES.find((r) => r.id === activityId);
 
     if (activityId === slotId) {
+      recordAnswer(true);
       playCorrect(state.settings.sound);
       hapticSuccess(state.settings.haptics);
       const nextMatched = [...matchedIds, activityId];
@@ -58,6 +59,7 @@ export default function RoutineMatchGame({ onExit }) {
         recordGameWin('routines', 'Matched all 7 Daily Routines!', starReward);
       }
     } else {
+      recordAnswer(false);
       playWrong(state.settings.sound);
       hapticError(state.settings.haptics);
       setWrongPair({ activityId, slotId });

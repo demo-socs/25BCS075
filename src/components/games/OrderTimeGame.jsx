@@ -62,7 +62,7 @@ function buildExplanation(sorted) {
 }
 
 export default function OrderTimeGame({ difficulty = 'easy', onExit }) {
-  const { state, recordGameWin } = useApp();
+  const { state, recordGameWin, recordAnswer } = useApp();
   const [mode, setMode] = useState(difficulty === 'hard' ? 'hard' : 'easy');
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
@@ -118,11 +118,13 @@ export default function OrderTimeGame({ difficulty = 'easy', onExit }) {
     setCheckedCorrectIds(rightIds);
 
     if (rightIds.length === items.length) {
+      recordAnswer(true);
       playCorrect(state.settings.sound);
       hapticSuccess(state.settings.haptics);
       setScore((s) => s + 10);
       setStatus('correct');
     } else {
+      recordAnswer(false);
       playWrong(state.settings.sound);
       hapticError(state.settings.haptics);
       setStatus('wrong');
