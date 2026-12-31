@@ -1,0 +1,266 @@
+import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
+import { BADGES } from '../data/badges';
+import { todayKey } from '../utils/timeHelpers';
+import { playFanfare } from '../utils/sound';
+import { hapticSuccess } from '../utils/haptics';
+
+const STORAGE_KEY = 'clockwise_kids_state_v1';
+
+const DEFAULT_STATE = {
+  profile: {
+    name: 'Explorer',
+    avatarId: 'fox',
+  },
+  settings: {
+    sound: true,
+    haptics: true,
+    use24Hour: false,
+  },
+  stars: 0,
+  streak: 1,
+  lastActiveDate: todayKey(),
+  dailyStarsToday: 0,
+  dailyGoal: 25,
+  completedLessons: [],
+  gameWins: {
+    set_clock: 0,
+    read_clock: 0,
+    match_pairs: 0,
+    routines: 0,
+    elapsed: 0,
+  },
+  sandboxTaps: 0,
+  unlockedBadges: [],
+  recentActivity: [],
+};
+
+function loadInitialState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_STATE;
+    const parsed = JSON.parse(raw);
+    const today = todayKey();
+    let streak = parsed.streak || 1;
+    let dailyStarsToday = parsed.dailyStarsToday || 0;
+
+    if (parsed.lastActiveDate && parsed.lastActiveDate !== today) {
+      const last = new Date(`${parsed.lastActiveDate}T00:00:00`);
+      const now = new Date(`${today}T00:00:00`);
+      const diffDays = Math.round((now - last) / (1000 * 60 * 60 * 24));
+      if (diffDays === 1) {
+        streak += 1;
+      } else if (diffDays > 1) {
+        streak = 1;
+      }
+      dailyStarsToday = 0;
+    }
+
+    return {
+      ...DEFAULT_STATE,
+      ...parsed,
+      profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+      settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+      gameWins: { ...DEFAULT_STATE.gameWins, ...(parsed.gameWins || {}) },
+      lastActiveDate: today,
+      streak,
+      dailyStarsToday,
+    };
+  } catch {
+    return DEFAULT_STATE;
+  }
+}
+
+const AppContext = createContext(null);
+
+export function AppProvider({ children }) {
+  const [state, setState] = useState(loadInitialState);
+  const [badgeQueue, setBadgeQueue] = useState([]);
+  const [confettiTrigger, setConfettiTrigger] = useState(0);
+
+  // Sync status bar gracefully on Capacitor Android/iOS
+  useEffect(() => {
+    try {
+      if (Capacitor.isNativePlatform()) {
+        StatusBar.setStyle({ style: Style.Light }).catch(() => {});
+        StatusBar.setBackgroundColor({ color: '#FFF8EE' }).catch(() => {});
+      }
+    } catch {
+      // Running in web browser
+    }
+  }, []);
+
+  // Persist to localStorage whenever state changes
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [state]);
+
+  // Check and unlock any newly earned badges
+  const evaluateBadges = useCallback((nextState) => {
+    const newlyUnlocked = [];
+    for (const badge of BADGES) {
+      if (!nextState.unlockedBadges.includes(badge.id) && badge.check(nextState)) {
+        newlyUnlocked.push(badge);
+      }
+    }
+    if (newlyUnlocked.length > 0) {
+      setBadgeQueue((prev) => [...prev, ...newlyUnlocked]);
+      playFanfare(nextState.settings.sound);
+      hapticSuccess(nextState.settings.haptics);
+      return [...nextState.unlockedBadges, ...newlyUnlocked.map((b) => b.id)];
+    }
+    return nextState.unlockedBadges;
+  }, []);
+
+  const triggerConfetti = useCallback(() => {
+    setConfettiTrigger((c) => c + 1);
+  }, []);
+
+  const addStars = useCallback((amount, label = 'Activity') => {
+    setState((prev) => {
+      const activityItem = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        label,
+        stars: amount,
+        at: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      };
+      const draft = {
+        ...prev,
+        stars: prev.stars + amount,
+        dailyStarsToday: prev.dailyStarsToday + amount,
+        lastActiveDate: todayKey(),
+        recentActivity: [activityItem, ...prev.recentActivity].slice(0, 12),
+      };
+      const unlockedBadges = evaluateBadges(draft);
+      return { ...draft, unlockedBadges };
+    });
+  }, [evaluateBadges]);
+
+  const completeLesson = useCallback((lessonId, title, starsReward = 10) => {
+    setState((prev) => {
+      const alreadyDone = prev.completedLessons.includes(lessonId);
+      const completedLessons = alreadyDone
+        ? prev.completedLessons
+        : [...prev.completedLessons, lessonId];
+      const earned = alreadyDone ? Math.max(3, Math.round(starsReward / 3)) : starsReward;
+      const activityItem = {
+        id: `${Date.now()}-l`,
+        label: alreadyDone ? `Reviewed ${title}` : `Finished ${title}`,
+        stars: earned,
+        at: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      };
+      const draft = {
+        ...prev,
+        completedLessons,
+        stars: prev.stars + earned,
+        dailyStarsToday: prev.dailyStarsToday + earned,
+        lastActiveDate: todayKey(),
+        recentActivity: [activityItem, ...prev.recentActivity].slice(0, 12),
+      };
+      const unlockedBadges = evaluateBadges(draft);
+      return { ...draft, unlockedBadges };
+    });
+    triggerConfetti();
+  }, [evaluateBadges, triggerConfetti]);
+
+  const recordGameWin = useCallback((gameKey, label, starsReward = 8) => {
+    setState((prev) => {
+      const gameWins = {
+        ...prev.gameWins,
+        [gameKey]: (prev.gameWins[gameKey] || 0) + 1,
+      };
+      const activityItem = {
+        id: `${Date.now()}-g`,
+        label,
+        stars: starsReward,
+        at: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      };
+      const draft = {
+        ...prev,
+        gameWins,
+        stars: prev.stars + starsReward,
+        dailyStarsToday: prev.dailyStarsToday + starsReward,
+        lastActiveDate: todayKey(),
+        recentActivity: [activityItem, ...prev.recentActivity].slice(0, 12),
+      };
+      const unlockedBadges = evaluateBadges(draft);
+      return { ...draft, unlockedBadges };
+    });
+    triggerConfetti();
+  }, [evaluateBadges, triggerConfetti]);
+
+  const recordSandboxTap = useCallback(() => {
+    setState((prev) => {
+      const draft = { ...prev, sandboxTaps: prev.sandboxTaps + 1 };
+      const unlockedBadges = evaluateBadges(draft);
+      return { ...draft, unlockedBadges };
+    });
+  }, [evaluateBadges]);
+
+  const updateProfile = useCallback((patch) => {
+    setState((prev) => ({
+      ...prev,
+      profile: { ...prev.profile, ...patch },
+    }));
+  }, []);
+
+  const toggleSetting = useCallback((key) => {
+    setState((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, [key]: !prev.settings[key] },
+    }));
+  }, []);
+
+  const resetProgress = useCallback(() => {
+    setState({
+      ...DEFAULT_STATE,
+      lastActiveDate: todayKey(),
+    });
+    setBadgeQueue([]);
+  }, []);
+
+  const dismissBadge = useCallback(() => {
+    setBadgeQueue((prev) => prev.slice(1));
+  }, []);
+
+  const value = useMemo(() => ({
+    state,
+    confettiTrigger,
+    activeBadge: badgeQueue[0] || null,
+    dismissBadge,
+    triggerConfetti,
+    addStars,
+    completeLesson,
+    recordGameWin,
+    recordSandboxTap,
+    updateProfile,
+    toggleSetting,
+    resetProgress,
+  }), [
+    state,
+    confettiTrigger,
+    badgeQueue,
+    dismissBadge,
+    triggerConfetti,
+    addStars,
+    completeLesson,
+    recordGameWin,
+    recordSandboxTap,
+    updateProfile,
+    toggleSetting,
+    resetProgress,
+  ]);
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useApp must be used inside AppProvider');
+  return ctx;
+}

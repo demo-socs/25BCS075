@@ -1,0 +1,18 @@
+{
+  "name": "Clockwise Kids",
+  "short_name": "Clockwise",
+  "description": "Fun interactive app helping kids learn to tell time on analog and digital clocks.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF8EE",
+  "theme_color": "#4A6CF7",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
