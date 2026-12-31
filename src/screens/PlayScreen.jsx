@@ -79,7 +79,7 @@ const GAMES = [
 ];
 
 export default function PlayScreen({ activeGame, onSelectGame }) {
-  const { state } = useApp();
+  const { state, tr } = useApp();
   const [difficulty, setDifficulty] = useState('easy');
 
   if (activeGame) {
@@ -88,7 +88,7 @@ export default function PlayScreen({ activeGame, onSelectGame }) {
       <div className="stack animate-slide">
         <div className="row-between">
           <button className="btn btn-soft btn-sm" onClick={() => onSelectGame(null)}>
-            <ArrowLeft size={16} /> Games
+            <ArrowLeft size={16} /> {tr('nav.games')}
           </button>
           <span className="display" style={{ fontSize: 16.5, fontWeight: 700 }}>
             {meta?.emoji} {meta?.title}
@@ -113,21 +113,21 @@ export default function PlayScreen({ activeGame, onSelectGame }) {
       <ScreenBanner
         tone="pink"
         pose="play"
-        eyebrow="Mini-Games"
-        title="Clock Arcade"
-        subtitle="Play, laugh & win sparkling stars!"
+        eyebrow={tr('play.eyebrow')}
+        title={tr('play.title')}
+        subtitle={tr('play.subtitle')}
       />
 
       {/* Difficulty selector */}
       <div className="card" style={{ padding: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 800, color: '#9288B0', marginBottom: 8, textAlign: 'center' }}>
-          PICK YOUR LEVEL
+          {tr('play.pickLevel')}
         </div>
         <div className="segmented" role="group" aria-label="Difficulty level">
           {[
-            { id: 'easy', label: '🌱 Easy' },
-            { id: 'medium', label: '⭐ Medium' },
-            { id: 'hard', label: '🚀 Hard' },
+            { id: 'easy', label: tr('play.easy') },
+            { id: 'medium', label: tr('play.medium') },
+            { id: 'hard', label: tr('play.hard') },
           ].map((lvl) => (
             <button
               key={lvl.id}
@@ -139,9 +139,9 @@ export default function PlayScreen({ activeGame, onSelectGame }) {
           ))}
         </div>
         <div style={{ fontSize: 12.5, fontWeight: 700, color: '#635B80', marginTop: 8, textAlign: 'center' }}>
-          {difficulty === 'easy' && 'Hours & half-past (:00, :30)'}
-          {difficulty === 'medium' && 'Includes quarter hours (:00, :15, :30, :45)'}
-          {difficulty === 'hard' && 'Every 5 minutes around the whole clock!'}
+          {difficulty === 'easy' && tr('play.easyDesc')}
+          {difficulty === 'medium' && tr('play.mediumDesc')}
+          {difficulty === 'hard' && tr('play.hardDesc')}
         </div>
       </div>
 

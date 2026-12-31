@@ -18,10 +18,10 @@ const SCREEN_TITLES = {
 };
 
 export default function TopBar({ currentScreen, titleOverride, canGoBack, onBack, onOpenRewards, onOpenSettings }) {
-  const { state, toggleSetting } = useApp();
+  const { state, tr, toggleSetting } = useApp();
   const avatar = AVATARS.find((a) => a.id === state.profile.avatarId) || AVATARS[0];
   const { current } = getLevelInfo(state.stars);
-  const title = titleOverride || SCREEN_TITLES[currentScreen] || 'Clockwise Kids';
+  const title = titleOverride || tr(`screen.${currentScreen}`) || SCREEN_TITLES[currentScreen] || 'Clockwise Kids';
 
   return (
     <header className="topbar">
@@ -35,7 +35,7 @@ export default function TopBar({ currentScreen, titleOverride, canGoBack, onBack
           aria-label="Go back"
         >
           <ChevronLeft size={20} strokeWidth={2.8} />
-          <span>Back</span>
+          <span>{tr('nav.back')}</span>
         </button>
       ) : (
         <button

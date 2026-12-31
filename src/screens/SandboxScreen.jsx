@@ -16,7 +16,7 @@ import {
 import { speakTime, playTap } from '../utils/sound';
 
 export default function SandboxScreen() {
-  const { state, recordSandboxTap, toggleSetting } = useApp();
+  const { state, tr, recordSandboxTap, toggleSetting } = useApp();
   const [time, setTime] = useState({ hour: 10, minute: 10 });
   const [period, setPeriod] = useState('AM');
   const [showMinuteNumbers, setShowMinuteNumbers] = useState(true);
@@ -77,9 +77,9 @@ export default function SandboxScreen() {
       <ScreenBanner
         tone="green"
         pose={isNight ? 'sleepy' : 'lab'}
-        eyebrow="Free-Play Studio"
-        title="Clock Lab"
-        subtitle="Spin freely, hear times & explore!"
+        eyebrow={tr('lab.eyebrow')}
+        title={tr('lab.title')}
+        subtitle={tr('lab.subtitle')}
       />
 
       {/* Dynamic Pastel Sky Panel */}
@@ -140,7 +140,7 @@ export default function SandboxScreen() {
               speakTime(time.hour, time.minute, period, true);
             }}
           >
-            <Volume2 size={17} /> Say It Out Loud
+            <Volume2 size={17} /> {tr('lab.sayOutLoud')}
           </button>
         </div>
       </div>
@@ -148,7 +148,7 @@ export default function SandboxScreen() {
       {/* Quick Time Jump Controls */}
       <div className="card card-blue" style={{ padding: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 800, color: '#0284C7', marginBottom: 10, textAlign: 'center' }}>
-          TIME JUMP BUTTONS
+          {tr('lab.timeJumps')}
         </div>
         <div className="grid-3" style={{ marginBottom: 10 }}>
           <button className="btn btn-soft btn-sm" onClick={() => shiftMinutes(-15)}>−15m</button>
@@ -160,21 +160,21 @@ export default function SandboxScreen() {
         </div>
         <div className="grid-2" style={{ marginBottom: 10 }}>
           <button className="btn btn-pink btn-sm" onClick={setRandom}>
-            <Shuffle size={16} /> Random Time
+            <Shuffle size={16} /> {tr('lab.randomTime')}
           </button>
           <button className="btn btn-soft btn-sm" onClick={resetClock}>
-            <RotateCcw size={16} /> Reset (12:00)
+            <RotateCcw size={16} /> {tr('lab.resetClock')}
           </button>
         </div>
         <button className="btn btn-teal btn-sm btn-block" onClick={setRealNow}>
-          <Clock size={16} /> Match Real Time Now
+          <Clock size={16} /> {tr('lab.realTime')}
         </button>
       </div>
 
       {/* Helper Toggles */}
       <div className="card card-purple" style={{ padding: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 800, color: '#7C3AED', marginBottom: 10 }}>
-          LEARNING HELPERS
+          {tr('lab.helpers')}
         </div>
         <div className="row wrap" style={{ gap: 8 }}>
           <button

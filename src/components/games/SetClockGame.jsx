@@ -11,7 +11,7 @@ import { hapticSuccess, hapticError } from '../../utils/haptics';
 const TOTAL_ROUNDS = 5;
 
 export default function SetClockGame({ difficulty = 'easy', onExit }) {
-  const { state, recordGameWin, recordAnswer } = useApp();
+  const { state, tr, recordGameWin, recordAnswer } = useApp();
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
   const [target, setTarget] = useState(() => randomTimeForDifficulty(difficulty));
@@ -88,7 +88,7 @@ export default function SetClockGame({ difficulty = 'easy', onExit }) {
 
       <div className="card" style={{ textAlign: 'center' }}>
         <div style={{ fontSize: 13, fontWeight: 800, color: '#8C92AC', marginBottom: 6 }}>
-          SET THE CLOCK TO:
+          {tr('game.setClockTo')}
         </div>
         <div style={{ marginBottom: 6 }}>
           <DigitalReadout hour={target.hour} minute={target.minute} />
@@ -141,7 +141,7 @@ export default function SetClockGame({ difficulty = 'easy', onExit }) {
 
         {status === 'correct' ? (
           <button className="btn btn-success btn-block" onClick={nextRound}>
-            {round === TOTAL_ROUNDS ? 'Finish Game' : 'Next Clock'} <ArrowRight size={18} />
+            {round === TOTAL_ROUNDS ? tr('game.seeResults') : tr('game.nextClock')} <ArrowRight size={18} />
           </button>
         ) : (
           <div className="row">
@@ -151,10 +151,10 @@ export default function SetClockGame({ difficulty = 'easy', onExit }) {
               onClick={() => setShowHint((h) => !h)}
               aria-label="Toggle hint"
             >
-              <Lightbulb size={18} color="#FFB703" /> Hint
+              <Lightbulb size={18} color="#FFB703" /> {tr('learn.hint')}
             </button>
             <button className="btn btn-primary" style={{ flex: 1 }} onClick={checkAnswer}>
-              Check My Clock
+              {tr('game.checkClock')}
             </button>
           </div>
         )}

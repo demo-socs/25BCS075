@@ -4,15 +4,15 @@ import { useApp } from '../../context/AppContext';
 import { playTap } from '../../utils/sound';
 
 const NAV_ITEMS = [
-  { id: 'home', label: 'Home', Icon: Home },
-  { id: 'learn', label: 'Learn', Icon: BookOpen },
-  { id: 'practice', label: 'Practice', Icon: Compass },
-  { id: 'challenges', label: 'Games', Icon: Gamepad2 },
-  { id: 'rewards', label: 'Rewards', Icon: Award },
+  { id: 'home', labelKey: 'nav.home', Icon: Home },
+  { id: 'learn', labelKey: 'nav.learn', Icon: BookOpen },
+  { id: 'practice', labelKey: 'nav.practice', Icon: Compass },
+  { id: 'challenges', labelKey: 'nav.games', Icon: Gamepad2 },
+  { id: 'rewards', labelKey: 'nav.rewards', Icon: Award },
 ];
 
 export default function BottomNav({ activeScreen, onChange }) {
-  const { state } = useApp();
+  const { state, tr } = useApp();
 
   // Map sub-screens to their closest primary tab for clear visual feedback
   const tabKey =
@@ -26,7 +26,7 @@ export default function BottomNav({ activeScreen, onChange }) {
 
   return (
     <nav className="bottom-nav" aria-label="Main navigation">
-      {NAV_ITEMS.map(({ id, label, Icon }) => {
+      {NAV_ITEMS.map(({ id, labelKey, Icon }) => {
         const active = tabKey === id;
         const cssClass = id === 'practice' ? 'sandbox' : id === 'challenges' ? 'play' : id === 'rewards' ? 'progress' : id;
         return (
@@ -42,7 +42,7 @@ export default function BottomNav({ activeScreen, onChange }) {
             <span className="nav-item-icon">
               <Icon size={22} strokeWidth={active ? 2.7 : 2.2} />
             </span>
-            <span>{label}</span>
+            <span>{tr(labelKey)}</span>
           </button>
         );
       })}

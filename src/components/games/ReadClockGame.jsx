@@ -29,7 +29,7 @@ function makeQuestion(difficulty, prevTarget = null) {
 }
 
 export default function ReadClockGame({ difficulty = 'easy', onExit }) {
-  const { state, recordGameWin, recordAnswer } = useApp();
+  const { state, tr, recordGameWin, recordAnswer } = useApp();
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
   const [starsEarned, setStarsEarned] = useState(0);
@@ -192,14 +192,14 @@ export default function ReadClockGame({ difficulty = 'easy', onExit }) {
       <div className="card" style={{ textAlign: 'center' }}>
         <div className="row-between" style={{ marginBottom: 8 }}>
           <span style={{ fontSize: 13, fontWeight: 800, color: '#9288B0' }}>
-            SELECT THE RIGHT DIGITAL TIME
+            {tr('game.selectDigital')}
           </span>
           <button
             type="button"
             className="chip yellow"
             onClick={() => setShowHint((h) => !h)}
           >
-            <Lightbulb size={13} /> Hint
+            <Lightbulb size={13} /> {tr('learn.hint')}
           </button>
         </div>
 
@@ -256,13 +256,13 @@ export default function ReadClockGame({ difficulty = 'easy', onExit }) {
 
         {feedback === 'wrong' && (
           <div className="feedback-banner wrong" style={{ marginTop: 14, justifyContent: 'center', fontSize: 13.5 }}>
-            Not quite! Look closely at both hands and try again!
+            {tr('game.tryAgain')}
           </div>
         )}
 
         {feedback === 'correct' && (
           <button className="btn btn-success btn-block" style={{ marginTop: 14 }} onClick={next}>
-            {round === TOTAL_ROUNDS ? 'See My Stars!' : 'Next Question'} <ArrowRight size={18} />
+            {round === TOTAL_ROUNDS ? tr('game.seeStars') : tr('game.nextQuestion')} <ArrowRight size={18} />
           </button>
         )}
       </div>

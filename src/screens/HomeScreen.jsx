@@ -9,7 +9,7 @@ import { getAgeGroupInfo, getLocalizedWelcome } from '../data/profileOptions';
 import { playTap } from '../utils/sound';
 
 export default function HomeScreen({ onNavigate, onStartLesson }) {
-  const { state } = useApp();
+  const { state, tr } = useApp();
   const nextLesson = LESSONS.find((l) => !state.completedLessons.includes(l.id)) || LESSONS[0];
   const dailyPct = Math.min(100, Math.round((state.dailyStarsToday / state.dailyGoal) * 100));
   const totalGameWins = Object.values(state.gameWins).reduce((sum, v) => sum + v, 0);
@@ -24,32 +24,32 @@ export default function HomeScreen({ onNavigate, onStartLesson }) {
   const ACTIVITY_CARDS = [
     {
       id: 'learn',
-      title: 'Learn the Clock',
-      desc: '6 friendly guided lessons step by step',
+      title: tr('home.card.learn.title'),
+      desc: tr('home.card.learn.desc'),
       emoji: '📘',
       tone: 'card-purple',
       titleColor: '#4C1D95',
       descColor: '#7C3AED',
-      pill: `${state.completedLessons.length}/${LESSONS.length} done`,
+      pill: `${state.completedLessons.length}/${LESSONS.length} ${tr('home.done')}`,
       pillTone: 'purple',
       action: () => onNavigate('learn'),
     },
     {
       id: 'practice',
-      title: 'Practice Time',
-      desc: 'Spin the hands & hear the time aloud',
+      title: tr('home.card.practice.title'),
+      desc: tr('home.card.practice.desc'),
       emoji: '🕰️',
       tone: 'card-green',
       titleColor: '#14532D',
       descColor: '#15803D',
-      pill: 'Clock Lab',
+      pill: tr('lab.title'),
       pillTone: 'green',
       action: () => onNavigate('practice'),
     },
     {
       id: 'routine',
-      title: 'Daily Routine',
-      desc: 'Breakfast, school, play & bedtime clocks',
+      title: tr('home.card.routine.title'),
+      desc: tr('home.card.routine.desc'),
       emoji: '🌞',
       tone: 'card-yellow',
       titleColor: '#78350F',
@@ -60,25 +60,25 @@ export default function HomeScreen({ onNavigate, onStartLesson }) {
     },
     {
       id: 'challenges',
-      title: 'Time Challenges',
-      desc: 'Fun mini-games, quizzes & match boards',
+      title: tr('home.card.challenges.title'),
+      desc: tr('home.card.challenges.desc'),
       emoji: '🎮',
       tone: 'card-pink',
       titleColor: '#831843',
       descColor: '#BE185D',
-      pill: `${totalGameWins} won`,
+      pill: `${totalGameWins} ${tr('home.won')}`,
       pillTone: 'pink',
       action: () => onNavigate('challenges'),
     },
     {
       id: 'progress',
-      title: 'My Progress',
-      desc: 'View stars, levels & your sticker book',
+      title: tr('home.card.progress.title'),
+      desc: tr('home.card.progress.desc'),
       emoji: '🏆',
       tone: 'card-blue',
       titleColor: '#0C4A6E',
       descColor: '#0284C7',
-      pill: `${state.unlockedBadges.length}/${BADGES.length} badges`,
+      pill: `${state.unlockedBadges.length}/${BADGES.length} ${tr('home.badges')}`,
       pillTone: 'blue',
       action: () => onNavigate('rewards'),
     },
@@ -137,7 +137,7 @@ export default function HomeScreen({ onNavigate, onStartLesson }) {
               onClick={() => go(() => onStartLesson(nextLesson.id))}
             >
               <Play size={15} fill="#78350F" />
-              {state.completedLessons.length === LESSONS.length ? 'Replay Lesson 1' : `Continue Lesson ${nextLesson.number}`}
+              {state.completedLessons.length === LESSONS.length ? tr('home.replayLesson') : `${tr('home.continueLesson')} ${nextLesson.number}`}
             </button>
             <button
               className="chip"
@@ -164,10 +164,10 @@ export default function HomeScreen({ onNavigate, onStartLesson }) {
       <div className="card" style={{ padding: '12px 16px' }}>
         <div className="row-between" style={{ marginBottom: 6 }}>
           <span className="display" style={{ fontSize: 14.5, fontWeight: 700, color: '#3B3355' }}>
-            ⭐ Today’s Star Goal
+            ⭐ {tr('home.dailyGoal')}
           </span>
           <span className={`chip ${dailyPct >= 100 ? 'green' : 'yellow'}`} style={{ padding: '3px 10px', fontSize: 11.5 }}>
-            {state.dailyStarsToday} / {state.dailyGoal} stars
+            {state.dailyStarsToday} / {state.dailyGoal} {tr('home.stars')}
           </span>
         </div>
         <ProgressBar value={state.dailyStarsToday} max={state.dailyGoal} height={12} />
@@ -175,7 +175,7 @@ export default function HomeScreen({ onNavigate, onStartLesson }) {
 
       {/* Section Title */}
       <div className="section-label">
-        <span>Pick an Activity 🌈</span>
+        <span>{tr('home.pickActivity')}</span>
       </div>
 
       {/* Five Clickable Pastel Activity Cards */}
@@ -250,14 +250,14 @@ export default function HomeScreen({ onNavigate, onStartLesson }) {
           style={{ color: '#7C3AED', borderColor: '#DDD6FE' }}
           onClick={() => go(() => onNavigate('parent'))}
         >
-          <ShieldCheck size={17} /> Parent Dashboard
+          <ShieldCheck size={17} /> {tr('home.parentDashboard')}
         </button>
         <button
           className="btn btn-soft btn-sm"
           style={{ color: '#0284C7', borderColor: '#BAE6FD' }}
           onClick={() => go(() => onNavigate('settings'))}
         >
-          <Settings size={17} /> Settings
+          <Settings size={17} /> {tr('screen.settings')}
         </button>
       </div>
     </div>

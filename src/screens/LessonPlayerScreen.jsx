@@ -11,7 +11,7 @@ import { playCorrect, playTap, playWrong, speakText } from '../utils/sound';
 import { hapticSuccess, hapticError } from '../utils/haptics';
 
 export default function LessonPlayerScreen({ lesson, onClose, onSelectLesson }) {
-  const { state, completeLesson } = useApp();
+  const { state, tr, completeLesson } = useApp();
   const [stepIdx, setStepIdx] = useState(0);
   const step = lesson.steps[stepIdx];
 
@@ -108,7 +108,7 @@ export default function LessonPlayerScreen({ lesson, onClose, onSelectLesson }) 
             <ClockMascot pose="trophy" size={118} className="animate-float" />
           </div>
           <div className="chip yellow" style={{ marginBottom: 10 }}>+{lesson.starsReward} Stars!</div>
-          <h2 className="display" style={{ margin: '0 0 8px', fontSize: 26 }}>Lesson Complete!</h2>
+          <h2 className="display" style={{ margin: '0 0 8px', fontSize: 26 }}>{tr('learn.lessonComplete')}</h2>
           <p style={{ margin: '0 0 20px', color: '#635B80', fontWeight: 700 }}>
             You rocked <strong>{lesson.title}</strong>! ({state.completedLessons.length}/{LESSONS.length} lessons completed)
           </p>
@@ -118,21 +118,21 @@ export default function LessonPlayerScreen({ lesson, onClose, onSelectLesson }) 
                 className="btn btn-success btn-block"
                 onClick={() => onSelectLesson(nextLesson.id)}
               >
-                Next Lesson: {nextLesson.title} <ArrowRight size={18} />
+                {tr('learn.nextLesson')}: {nextLesson.title} <ArrowRight size={18} />
               </button>
             )}
             <div className="grid-2">
               {prevLesson && onSelectLesson ? (
                 <button className="btn btn-soft btn-sm" onClick={() => onSelectLesson(prevLesson.id)}>
-                  <ChevronLeft size={16} /> Prev Lesson
+                  <ChevronLeft size={16} /> {tr('learn.prevLesson')}
                 </button>
               ) : (
                 <button className="btn btn-soft btn-sm" onClick={() => { setStepIdx(0); setFinished(false); }}>
-                  Replay Lesson
+                  {tr('learn.replayLesson')}
                 </button>
               )}
               <button className="btn btn-primary btn-sm" onClick={onClose}>
-                All Lessons
+                {tr('learn.allLessons')}
               </button>
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function LessonPlayerScreen({ lesson, onClose, onSelectLesson }) 
     <div className="stack animate-slide">
       <div className="row-between">
         <button className="btn btn-soft btn-sm" onClick={onClose}>
-          <ArrowLeft size={16} /> Lessons
+          <ArrowLeft size={16} /> {tr('learn.lessons')}
         </button>
         <div className="row" style={{ gap: 6 }}>
           {isAlreadyCompleted && (
@@ -338,13 +338,13 @@ export default function LessonPlayerScreen({ lesson, onClose, onSelectLesson }) 
 
         {feedback === 'correct' && (
           <div className="feedback-banner correct" style={{ marginTop: 12, justifyContent: 'center' }}>
-            <CheckCircle2 size={18} /> Awesome job! You got it!
+            <CheckCircle2 size={18} /> {tr('learn.awesomeJob')}
           </div>
         )}
 
         {feedback === 'wrong' && (
           <div className="feedback-banner wrong" style={{ marginTop: 12, justifyContent: 'center' }}>
-            Good try! Check the hint and try again.
+            {tr('learn.goodTry')}
           </div>
         )}
 
@@ -352,26 +352,26 @@ export default function LessonPlayerScreen({ lesson, onClose, onSelectLesson }) 
         <div style={{ marginTop: 16 }}>
           {step.type === 'explore' ? (
             <button className="btn btn-primary btn-block" onClick={goNextStep}>
-              {stepIdx + 1 === lesson.steps.length ? 'Finish Lesson' : 'Got It! Next'} <ArrowRight size={18} />
+              {stepIdx + 1 === lesson.steps.length ? tr('learn.finishLesson') : tr('learn.gotItNext')} <ArrowRight size={18} />
             </button>
           ) : feedback === 'correct' ? (
             <button className="btn btn-success btn-block" onClick={goNextStep}>
-              {stepIdx + 1 === lesson.steps.length ? 'Claim Stars!' : 'Next Step'} <ArrowRight size={18} />
+              {stepIdx + 1 === lesson.steps.length ? tr('learn.claimStars') : tr('learn.nextStep')} <ArrowRight size={18} />
             </button>
           ) : step.type === 'set' ? (
             <div className="row">
               {step.hint && (
                 <button className="btn btn-soft btn-sm" style={{ minHeight: 50 }} onClick={() => setShowHint((h) => !h)}>
-                  <Lightbulb size={18} color="#F59E0B" /> Hint
+                  <Lightbulb size={18} color="#F59E0B" /> {tr('learn.hint')}
                 </button>
               )}
               <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleSetCheck}>
-                Check Answer
+                {tr('learn.checkAnswer')}
               </button>
             </div>
           ) : step.hint ? (
             <button className="btn btn-soft btn-sm" onClick={() => setShowHint((h) => !h)}>
-              <Lightbulb size={16} color="#F59E0B" /> Need a Hint?
+              <Lightbulb size={16} color="#F59E0B" /> {tr('learn.needHint')}
             </button>
           ) : null}
         </div>
@@ -388,7 +388,7 @@ export default function LessonPlayerScreen({ lesson, onClose, onSelectLesson }) 
               onSelectLesson(prevLesson.id);
             }}
           >
-            <ChevronLeft size={16} /> Prev Lesson
+            <ChevronLeft size={16} /> {tr('learn.prevLesson')}
           </button>
           <button
             className="btn btn-soft btn-sm"
@@ -398,7 +398,7 @@ export default function LessonPlayerScreen({ lesson, onClose, onSelectLesson }) 
               onSelectLesson(nextLesson.id);
             }}
           >
-            Next Lesson <ChevronRight size={16} />
+            {tr('learn.nextLesson')} <ChevronRight size={16} />
           </button>
         </div>
       )}

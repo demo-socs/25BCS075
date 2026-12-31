@@ -27,6 +27,7 @@ import { playCorrect, playTap, speakText } from '../utils/sound';
 export default function SettingsScreen({ onNavigate }) {
   const {
     state,
+    tr,
     updateProfile,
     toggleSetting,
     setSetting,
@@ -47,21 +48,21 @@ export default function SettingsScreen({ onNavigate }) {
         tone="blue"
         pose="lab"
         eyebrow="Saved Locally"
-        title="Settings"
-        subtitle="Theme, text size, language, sound & profile"
+        title={tr('settings.title')}
+        subtitle={tr('settings.subtitle')}
       />
 
       {/* Display & Accessibility Card: Theme, Text Size, Animations */}
       <div className="card card-purple stack" style={{ gap: 14 }}>
         <div className="display" style={{ fontSize: 16.5, fontWeight: 700 }}>
-          Display &amp; Comfort
+          {tr('settings.display')}
         </div>
 
         {/* Light / Dark Theme */}
         <div>
           <div className="row" style={{ gap: 6, marginBottom: 8, fontSize: 13, fontWeight: 800 }}>
             {currentTheme === 'dark' ? <Moon size={16} /> : <Sun size={16} />}
-            <span>APP THEME</span>
+            <span>{tr('settings.appTheme')}</span>
           </div>
           <div className="segmented" role="group" aria-label="App theme">
             <button
@@ -72,7 +73,7 @@ export default function SettingsScreen({ onNavigate }) {
                 setSetting('theme', 'light');
               }}
             >
-              ☀️ Light
+              {tr('settings.light')}
             </button>
             <button
               type="button"
@@ -82,7 +83,7 @@ export default function SettingsScreen({ onNavigate }) {
                 setSetting('theme', 'dark');
               }}
             >
-              🌙 Dark
+              {tr('settings.dark')}
             </button>
           </div>
         </div>
@@ -91,7 +92,7 @@ export default function SettingsScreen({ onNavigate }) {
         <div>
           <div className="row" style={{ gap: 6, marginBottom: 8, fontSize: 13, fontWeight: 800 }}>
             <Type size={16} />
-            <span>TEXT SIZE</span>
+            <span>{tr('settings.textSize')}</span>
           </div>
           <div className="segmented" role="group" aria-label="Text size">
             {[
@@ -119,9 +120,9 @@ export default function SettingsScreen({ onNavigate }) {
           <div className="row">
             <Sparkles size={20} color="#A78BFA" />
             <div>
-              <div className="display" style={{ fontSize: 15, fontWeight: 600 }}>Animations</div>
+              <div className="display" style={{ fontSize: 15, fontWeight: 600 }}>{tr('settings.animations')}</div>
               <div style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.8 }}>
-                Confetti, floating mascot &amp; slide motion
+                {tr('settings.animationsDesc')}
               </div>
             </div>
           </div>
@@ -133,7 +134,7 @@ export default function SettingsScreen({ onNavigate }) {
               setSetting('animations', !animationsOn);
             }}
           >
-            {animationsOn ? 'On' : 'Off'}
+            {animationsOn ? tr('common.on') : tr('common.off')}
           </button>
         </div>
       </div>
@@ -143,7 +144,7 @@ export default function SettingsScreen({ onNavigate }) {
         <div className="row" style={{ gap: 7 }}>
           <Globe size={18} color="#B45309" />
           <span className="display" style={{ fontSize: 16, fontWeight: 700 }}>
-            Language
+            {tr('settings.language')}
           </span>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -170,15 +171,15 @@ export default function SettingsScreen({ onNavigate }) {
       {/* Sound, Volume, Voice, Vibration & Clock Mode */}
       <div className="card card-green stack" style={{ gap: 12 }}>
         <div className="display" style={{ fontSize: 16.5, fontWeight: 700 }}>
-          Sound &amp; Voice
+          {tr('settings.soundVoice')}
         </div>
 
         <div className="row-between">
           <div className="row">
             {state.settings.sound ? <Volume2 size={20} color="#16A34A" /> : <VolumeX size={20} color="#9288B0" />}
             <div>
-              <div className="display" style={{ fontSize: 15, fontWeight: 600 }}>Sound &amp; Chimes</div>
-              <div style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.8 }}>Success chimes, ticks &amp; retry sounds</div>
+              <div className="display" style={{ fontSize: 15, fontWeight: 600 }}>{tr('settings.soundChimes')}</div>
+              <div style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.8 }}>{tr('settings.soundChimesDesc')}</div>
             </div>
           </div>
           <button
@@ -186,7 +187,7 @@ export default function SettingsScreen({ onNavigate }) {
             className={`toggle-chip ${state.settings.sound ? 'on teal' : ''}`}
             onClick={() => toggleSetting('sound')}
           >
-            {state.settings.sound ? 'On' : 'Muted'}
+            {state.settings.sound ? tr('common.on') : tr('common.muted')}
           </button>
         </div>
 
@@ -200,10 +201,10 @@ export default function SettingsScreen({ onNavigate }) {
         >
           <div className="row-between" style={{ marginBottom: 6 }}>
             <span className="display" style={{ fontSize: 13.5, fontWeight: 700 }}>
-              Volume Level
+              {tr('settings.volumeLevel')}
             </span>
             <span className="chip green" style={{ padding: '2px 8px', fontSize: 11 }}>
-              {state.settings.sound ? `${volumePct}%` : 'Muted'}
+              {state.settings.sound ? `${volumePct}%` : tr('common.muted')}
             </span>
           </div>
           <input
@@ -225,7 +226,7 @@ export default function SettingsScreen({ onNavigate }) {
               speakText('Hello! Voice assistance is ready to help you learn to tell time!', true);
             }}
           >
-            <Volume2 size={16} /> Test Sound &amp; Voice
+            <Volume2 size={16} /> {tr('settings.testSound')}
           </button>
         </div>
 
@@ -233,8 +234,8 @@ export default function SettingsScreen({ onNavigate }) {
           <div className="row">
             {state.settings.voice !== false ? <Mic size={20} color="#0284C7" /> : <MicOff size={20} color="#9288B0" />}
             <div>
-              <div className="display" style={{ fontSize: 15, fontWeight: 600 }}>Voice Assistance</div>
-              <div style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.8 }}>Reads lessons, questions &amp; times aloud</div>
+              <div className="display" style={{ fontSize: 15, fontWeight: 600 }}>{tr('settings.voiceAssist')}</div>
+              <div style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.8 }}>{tr('settings.voiceAssistDesc')}</div>
             </div>
           </div>
           <button
@@ -242,7 +243,7 @@ export default function SettingsScreen({ onNavigate }) {
             className={`toggle-chip ${state.settings.voice !== false ? 'on teal' : ''}`}
             onClick={() => toggleSetting('voice')}
           >
-            {state.settings.voice !== false ? 'On' : 'Off'}
+            {state.settings.voice !== false ? tr('common.on') : tr('common.off')}
           </button>
         </div>
 
@@ -250,8 +251,8 @@ export default function SettingsScreen({ onNavigate }) {
           <div className="row">
             <Smartphone size={20} color="#7C3AED" />
             <div>
-              <div className="display" style={{ fontSize: 15, fontWeight: 600 }}>Vibration Feedback</div>
-              <div style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.8 }}>Gentle touch haptics on Android</div>
+              <div className="display" style={{ fontSize: 15, fontWeight: 600 }}>{tr('settings.vibration')}</div>
+              <div style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.8 }}>{tr('settings.vibrationDesc')}</div>
             </div>
           </div>
           <button
@@ -259,7 +260,7 @@ export default function SettingsScreen({ onNavigate }) {
             className={`toggle-chip ${state.settings.haptics ? 'on' : ''}`}
             onClick={() => toggleSetting('haptics')}
           >
-            {state.settings.haptics ? 'On' : 'Off'}
+            {state.settings.haptics ? tr('common.on') : tr('common.off')}
           </button>
         </div>
 
@@ -267,8 +268,8 @@ export default function SettingsScreen({ onNavigate }) {
           <div className="row">
             <Clock size={20} color="#0284C7" />
             <div>
-              <div className="display" style={{ fontSize: 15, fontWeight: 600 }}>24-Hour Clock</div>
-              <div style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.8 }}>Show 13:00–23:59 in Lab &amp; Routine</div>
+              <div className="display" style={{ fontSize: 15, fontWeight: 600 }}>{tr('settings.clock24')}</div>
+              <div style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.8 }}>{tr('settings.clock24Desc')}</div>
             </div>
           </div>
           <button
@@ -293,9 +294,9 @@ export default function SettingsScreen({ onNavigate }) {
       <div className="card card-blue">
         <div className="row-between" style={{ marginBottom: 10 }}>
           <span className="display" style={{ fontSize: 15.5, fontWeight: 700 }}>
-            Daily Star Goal
+            {tr('settings.dailyGoal')}
           </span>
-          <span className="chip blue">{state.dailyGoal} stars</span>
+          <span className="chip blue">{state.dailyGoal} {tr('home.stars')}</span>
         </div>
         <div className="row-between">
           <button type="button" className="btn btn-soft btn-sm" onClick={() => setDailyGoal(state.dailyGoal - 5)}>
@@ -311,17 +312,17 @@ export default function SettingsScreen({ onNavigate }) {
       {/* Navigation Shortcuts */}
       <div className="grid-2">
         <button type="button" className="btn btn-primary" onClick={() => onNavigate('parent')}>
-          <ShieldCheck size={18} /> Parent View
+          <ShieldCheck size={18} /> {tr('settings.parentView')}
         </button>
         <button type="button" className="btn btn-amber" onClick={() => onNavigate('rewards')}>
-          <Award size={18} /> Rewards
+          <Award size={18} /> {tr('settings.rewards')}
         </button>
       </div>
 
       {/* About & Reset Progress */}
       <div className="card card-pink stack" style={{ gap: 10 }}>
         <div className="display" style={{ fontSize: 14.5, fontWeight: 700 }}>
-          About &amp; Data
+          {tr('settings.aboutData')}
         </div>
         <div style={{ fontSize: 12.5, fontWeight: 700, opacity: 0.9 }}>
           Clockwise Kids v1.0.0 • Saved locally • <code>com.clockwisekids.app</code>
@@ -332,7 +333,7 @@ export default function SettingsScreen({ onNavigate }) {
           style={{ color: '#DB2777', borderColor: '#FBCFE8' }}
           onClick={() => setShowResetGate(true)}
         >
-          <Trash2 size={16} /> Reset All Progress
+          <Trash2 size={16} /> {tr('settings.resetAll')}
         </button>
       </div>
 

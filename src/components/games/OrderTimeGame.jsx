@@ -62,7 +62,7 @@ function buildExplanation(sorted) {
 }
 
 export default function OrderTimeGame({ difficulty = 'easy', onExit }) {
-  const { state, recordGameWin, recordAnswer } = useApp();
+  const { state, tr, recordGameWin, recordAnswer } = useApp();
   const [mode, setMode] = useState(difficulty === 'hard' ? 'hard' : 'easy');
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
@@ -330,7 +330,7 @@ export default function OrderTimeGame({ difficulty = 'easy', onExit }) {
             </button>
           ) : (
             <button className="btn btn-primary btn-block" onClick={checkOrder}>
-              Check My Order
+              {tr('game.checkOrder')}
             </button>
           )}
         </div>

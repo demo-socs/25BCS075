@@ -9,7 +9,7 @@ import { DAILY_ROUTINES } from '../data/routines';
 import { speakText, playTap } from '../utils/sound';
 
 export default function DailyRoutineScreen({ onBack }) {
-  const { state } = useApp();
+  const { state, tr } = useApp();
   const [selectedId, setSelectedId] = useState(DAILY_ROUTINES[0].id);
   const [playingQuiz, setPlayingQuiz] = useState(false);
 
@@ -34,9 +34,9 @@ export default function DailyRoutineScreen({ onBack }) {
       <ScreenBanner
         tone="yellow"
         pose={active.period === 'PM' && active.hour >= 8 ? 'sleepy' : 'happy'}
-        eyebrow="Morning to Night"
-        title="Daily Routine"
-        subtitle="See what happens at each hour of the day!"
+        eyebrow={tr('routine.eyebrow')}
+        title={tr('routine.title')}
+        subtitle={tr('routine.subtitle')}
       >
         <button
           className="btn btn-pink btn-sm"
@@ -45,7 +45,7 @@ export default function DailyRoutineScreen({ onBack }) {
             setPlayingQuiz(true);
           }}
         >
-          <Play size={15} fill="#FFFFFF" /> Match Activities & Times
+          <Play size={15} fill="#FFFFFF" /> {tr('routine.matchBtn')}
         </button>
       </ScreenBanner>
 
@@ -88,7 +88,7 @@ export default function DailyRoutineScreen({ onBack }) {
 
       {/* Interactive Timeline List */}
       <div className="section-label">
-        <span>Tap Any Activity</span>
+        <span>{tr('routine.tapAny')}</span>
         <span className="chip yellow" style={{ padding: '4px 10px', fontSize: 11.5 }}>
           {DAILY_ROUTINES.length} moments
         </span>

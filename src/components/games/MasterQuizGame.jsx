@@ -116,7 +116,7 @@ const QUESTIONS = [
 ];
 
 export default function MasterQuizGame({ onExit }) {
-  const { state, recordGameWin, recordAnswer } = useApp();
+  const { state, tr, recordGameWin, recordAnswer } = useApp();
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState(null);
   const [answers, setAnswers] = useState([]); // { id, topic, emoji, correct }
@@ -228,10 +228,10 @@ export default function MasterQuizGame({ onExit }) {
 
           <div className="grid-2" style={{ marginTop: 18 }}>
             <button className="btn btn-soft" onClick={onExit}>
-              All Games
+              {tr('game.allGames')}
             </button>
             <button className="btn btn-primary" onClick={handleRetry}>
-              <RotateCcw size={18} /> Retry Quiz
+              <RotateCcw size={18} /> {tr('game.retryQuiz')}
             </button>
           </div>
         </div>
@@ -315,14 +315,14 @@ export default function MasterQuizGame({ onExit }) {
             className={`feedback-banner ${isRight ? 'correct' : 'info'}`}
             style={{ marginTop: 14, flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 3 }}
           >
-            <strong>{isRight ? '🎉 Awesome job!' : '💡 Good try! Here’s why:'}</strong>
+            <strong>{isRight ? tr('game.correctPraise') : tr('game.wrongRetry')}</strong>
             <span style={{ fontSize: 13 }}>{q.explanation}</span>
           </div>
         )}
 
         {isAnswered && (
           <button className="btn btn-success btn-block" style={{ marginTop: 14 }} onClick={handleNext}>
-            {idx + 1 === QUESTIONS.length ? 'See Final Results' : 'Next Question'} <ArrowRight size={18} />
+            {idx + 1 === QUESTIONS.length ? tr('game.seeResults') : tr('game.nextQuestion')} <ArrowRight size={18} />
           </button>
         )}
       </div>

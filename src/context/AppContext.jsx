@@ -4,6 +4,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { BADGES } from '../data/badges';
 import { todayKey } from '../utils/timeHelpers';
 import { playFanfare, setAudioConfig } from '../utils/sound';
+import { translate } from '../data/i18n';
 import { hapticSuccess } from '../utils/haptics';
 
 const STORAGE_KEY = 'clockwise_kids_state_v1';
@@ -318,8 +319,14 @@ export function AppProvider({ children }) {
     setBadgeQueue((prev) => prev.slice(1));
   }, []);
 
+  const tr = useCallback(
+    (key) => translate(state.profile.language || 'en', key),
+    [state.profile.language]
+  );
+
   const value = useMemo(() => ({
     state,
+    tr,
     confettiTrigger,
     activeBadge: badgeQueue[0] || null,
     dismissBadge,
@@ -337,6 +344,7 @@ export function AppProvider({ children }) {
     resetProgress,
   }), [
     state,
+    tr,
     confettiTrigger,
     badgeQueue,
     dismissBadge,

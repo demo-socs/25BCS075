@@ -8,7 +8,7 @@ import { LESSONS } from '../data/lessons';
 const CARD_TONES = ['card-pink', 'card-yellow', 'card-green', 'card-blue', 'card-purple', 'card-pink'];
 
 export default function LearnScreen({ onStartLesson }) {
-  const { state } = useApp();
+  const { state, tr } = useApp();
   const completedCount = state.completedLessons.length;
 
   return (
@@ -16,18 +16,18 @@ export default function LearnScreen({ onStartLesson }) {
       <ScreenBanner
         tone="purple"
         pose="learn"
-        eyebrow="Step-by-Step"
-        title="Time Adventures"
-        subtitle="Learn gently with Ticky the Clock!"
+        eyebrow={tr('learn.eyebrow')}
+        title={tr('learn.title')}
+        subtitle={tr('learn.subtitle')}
       />
 
       <div className="card card-purple" style={{ padding: 14 }}>
         <div className="row-between" style={{ marginBottom: 8 }}>
           <span className="display" style={{ fontSize: 15.5, fontWeight: 700, color: '#4C1D95' }}>
-            Chapter Progress
+            {tr('learn.chapterProgress')}
           </span>
           <span className="chip green">
-            {completedCount} / {LESSONS.length} done
+            {completedCount} / {LESSONS.length} {tr('home.done')}
           </span>
         </div>
         <ProgressBar value={completedCount} max={LESSONS.length} />
