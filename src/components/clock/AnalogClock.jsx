@@ -20,6 +20,7 @@ export default function AnalogClock({
   onPeriodFlip = null,
   snapStep = 5,
   showMinuteNumbers = false,
+  highlightMinuteMarks = false,
   showQuarters = false,
   showLabels = false,
   showSmile = false,
@@ -208,16 +209,25 @@ export default function AnalogClock({
         {/* Minute ticks */}
         {minuteTicks.map((m) => {
           const isHour = m % 5 === 0;
+          const isActiveTick = highlightMinuteMarks && m === normalizeMinute(minute);
           const angle = m * 6;
           return (
             <line
               key={m}
               x1={center}
-              y1={center - (isHour ? 111 : 109)}
+              y1={center - (isActiveTick ? 114 : isHour ? 111 : 109)}
               x2={center}
-              y2={center - (isHour ? 102 : 105)}
-              stroke={isHour ? (darkMode ? '#9BA7E0' : '#4A6CF7') : tickColor}
-              strokeWidth={isHour ? 3.5 : 1.8}
+              y2={center - (isActiveTick ? 97 : isHour ? 102 : highlightMinuteMarks ? 103 : 105)}
+              stroke={
+                isActiveTick
+                  ? '#10B981'
+                  : isHour
+                    ? (darkMode ? '#9BA7E0' : '#4A6CF7')
+                    : highlightMinuteMarks
+                      ? '#34D399'
+                      : tickColor
+              }
+              strokeWidth={isActiveTick ? 5 : isHour ? 3.5 : highlightMinuteMarks ? 2.4 : 1.8}
               strokeLinecap="round"
               transform={`rotate(${angle} ${center} ${center})`}
             />
@@ -251,21 +261,29 @@ export default function AnalogClock({
         {/* Outer minute helper badges (00, 05, 10...55) */}
         {showMinuteNumbers && numbers.map((_, idx) => {
           const mVal = idx * 5;
+          const isCurrent = normalizeMinute(minute) === mVal;
           const rad = ((idx * 30 - 90) * Math.PI) / 180;
           const r = 142;
           const x = center + Math.cos(rad) * r;
           const y = center + Math.sin(rad) * r;
           return (
             <g key={`min-${mVal}`}>
-              <circle cx={x} cy={y} r="10.5" fill={darkMode ? '#00A896' : '#E0F7F4'} stroke="#00A896" strokeWidth="1.5" />
+              <circle
+                cx={x}
+                cy={y}
+                r={isCurrent ? '12.5' : '10.5'}
+                fill={isCurrent ? '#10B981' : darkMode ? '#00A896' : '#E0F7F4'}
+                stroke={isCurrent ? '#FFFFFF' : '#00A896'}
+                strokeWidth={isCurrent ? '2.5' : '1.5'}
+              />
               <text
                 x={x}
                 y={y + 0.5}
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill={darkMode ? '#FFFFFF' : '#007A6D'}
+                fill={isCurrent || darkMode ? '#FFFFFF' : '#007A6D'}
                 fontFamily="Fredoka, ui-rounded, sans-serif"
-                fontSize="9.5"
+                fontSize={isCurrent ? '10.5' : '9.5'}
                 fontWeight="700"
               >
                 {mVal === 0 ? '00' : String(mVal).padStart(2, '0')}

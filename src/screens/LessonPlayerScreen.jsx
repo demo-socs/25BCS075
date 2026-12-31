@@ -196,6 +196,7 @@ export default function LessonPlayerScreen({ lesson, onClose, onSelectLesson }) 
           onChange={setClockTime}
           snapStep={step.snapStep || 5}
           showMinuteNumbers={Boolean(step.showMinuteNumbers)}
+          highlightMinuteMarks={Boolean(step.highlightMinuteMarks)}
           showQuarters={Boolean(step.showQuarters)}
           showLabels={Boolean(step.showLabels)}
           highlightHand={step.highlightHand || null}
