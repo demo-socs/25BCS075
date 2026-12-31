@@ -4,6 +4,7 @@ import SetClockGame from '../components/games/SetClockGame';
 import ReadClockGame from '../components/games/ReadClockGame';
 import MatchPairsGame from '../components/games/MatchPairsGame';
 import RoutineMatchGame from '../components/games/RoutineMatchGame';
+import OrderTimeGame from '../components/games/OrderTimeGame';
 import ElapsedTimeGame from '../components/games/ElapsedTimeGame';
 import ScreenBanner from '../components/common/ScreenBanner';
 import { useApp } from '../context/AppContext';
@@ -42,6 +43,14 @@ const GAMES = [
     stars: '10',
   },
   {
+    id: 'order_time',
+    title: 'Order the Times',
+    desc: 'Put clocks in order from earliest to latest!',
+    emoji: '⏱️',
+    tone: 'card-blue',
+    stars: '12–16',
+  },
+  {
     id: 'elapsed',
     title: 'Time Travel',
     desc: 'Jump ahead 15, 30, or 60 minutes!',
@@ -73,6 +82,7 @@ export default function PlayScreen({ activeGame, onSelectGame }) {
         {activeGame === 'read_clock' && <ReadClockGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}
         {activeGame === 'match_pairs' && <MatchPairsGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}
         {activeGame === 'routines' && <RoutineMatchGame onExit={() => onSelectGame(null)} />}
+        {activeGame === 'order_time' && <OrderTimeGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}
         {activeGame === 'elapsed' && <ElapsedTimeGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}
       </div>
     );

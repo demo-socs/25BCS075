@@ -15,6 +15,7 @@ const GAME_LABELS = [
   { key: 'read_clock', label: 'Read the Clock', emoji: '👀' },
   { key: 'match_pairs', label: 'Match the Pair', emoji: '🃏' },
   { key: 'routines', label: 'Daily Routines', emoji: '🌞' },
+  { key: 'order_time', label: 'Order the Times', emoji: '⏱️' },
   { key: 'elapsed', label: 'Time Travel', emoji: '🚀' },
 ];
 
