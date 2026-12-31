@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import SetClockGame from '../components/games/SetClockGame';
 import ReadClockGame from '../components/games/ReadClockGame';
 import MatchPairsGame from '../components/games/MatchPairsGame';
-import RoutineGame from '../components/games/RoutineGame';
+import RoutineMatchGame from '../components/games/RoutineMatchGame';
 import ElapsedTimeGame from '../components/games/ElapsedTimeGame';
 import ScreenBanner from '../components/common/ScreenBanner';
 import { useApp } from '../context/AppContext';
@@ -72,7 +72,7 @@ export default function PlayScreen({ activeGame, onSelectGame }) {
         {activeGame === 'set_clock' && <SetClockGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}
         {activeGame === 'read_clock' && <ReadClockGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}
         {activeGame === 'match_pairs' && <MatchPairsGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}
-        {activeGame === 'routines' && <RoutineGame onExit={() => onSelectGame(null)} />}
+        {activeGame === 'routines' && <RoutineMatchGame onExit={() => onSelectGame(null)} />}
         {activeGame === 'elapsed' && <ElapsedTimeGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}
       </div>
     );

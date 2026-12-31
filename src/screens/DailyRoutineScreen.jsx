@@ -3,7 +3,7 @@ import { Play, Volume2 } from 'lucide-react';
 import AnalogClock from '../components/clock/AnalogClock';
 import DigitalReadout from '../components/clock/DigitalReadout';
 import ScreenBanner from '../components/common/ScreenBanner';
-import RoutineGame from '../components/games/RoutineGame';
+import RoutineMatchGame from '../components/games/RoutineMatchGame';
 import { useApp } from '../context/AppContext';
 import { DAILY_ROUTINES } from '../data/routines';
 import { speakText, playTap } from '../utils/sound';
@@ -22,7 +22,7 @@ export default function DailyRoutineScreen({ onBack }) {
           </button>
           <span className="chip yellow">Routine Quiz</span>
         </div>
-        <RoutineGame onExit={() => setPlayingQuiz(false)} />
+        <RoutineMatchGame onExit={() => setPlayingQuiz(false)} />
       </div>
     );
   }
@@ -45,7 +45,7 @@ export default function DailyRoutineScreen({ onBack }) {
             setPlayingQuiz(true);
           }}
         >
-          <Play size={15} fill="#FFFFFF" /> Play Routine Quiz
+          <Play size={15} fill="#FFFFFF" /> Match Activities & Times
         </button>
       </ScreenBanner>
 
