@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { getHandAngles, normalizeHour12, normalizeMinute, pointerToClockAngle } from '../../utils/timeHelpers';
 import { playTick } from '../../utils/sound';
 import { hapticLight } from '../../utils/haptics';
@@ -17,6 +17,7 @@ export default function AnalogClock({
   size = 260,
   interactive = false,
   onChange = null,
+  onPeriodFlip = null,
   snapStep = 5,
   showMinuteNumbers = false,
   showQuarters = false,
@@ -33,6 +34,14 @@ export default function AnalogClock({
   const lastHourRef = useRef(hour);
   const [activeHand, setActiveHand] = useState(null);
 
+  // Keep refs in sync with external prop updates (Random, Reset, Time Jump)
+  useEffect(() => {
+    if (!draggingRef.current) {
+      lastMinuteRef.current = minute;
+      lastHourRef.current = hour;
+    }
+  }, [hour, minute]);
+
   const center = 150;
   const faceRadius = 118;
   const { hourAngle, minuteAngle } = getHandAngles(hour, minute);
@@ -47,16 +56,19 @@ export default function AnalogClock({
         ? normalizeMinute(Math.round(rawMinute / snapStep) * snapStep)
         : normalizeMinute(Math.round(rawMinute));
 
-      // Detect crossing 12 o'clock to naturally increment/decrement the hour
+      // Detect crossing 12 o'clock to naturally increment/decrement the hour & AM/PM
+      const prevH = lastHourRef.current;
       const prevM = lastMinuteRef.current;
-      let nextHour = lastHourRef.current;
+      let nextHour = prevH;
       if (prevM >= 45 && snapped <= 15) {
         nextHour = normalizeHour12(nextHour + 1);
+        if (onPeriodFlip && prevH === 11 && nextHour === 12) onPeriodFlip();
       } else if (prevM <= 15 && snapped >= 45) {
         nextHour = normalizeHour12(nextHour - 1);
+        if (onPeriodFlip && prevH === 12 && nextHour === 11) onPeriodFlip();
       }
 
-      if (snapped !== prevM || nextHour !== lastHourRef.current) {
+      if (snapped !== prevM || nextHour !== prevH) {
         lastMinuteRef.current = snapped;
         lastHourRef.current = nextHour;
         playTick(soundEnabled);
@@ -64,9 +76,16 @@ export default function AnalogClock({
         onChange({ hour: nextHour, minute: snapped });
       }
     } else if (handType === 'hour') {
+      const prevH = lastHourRef.current;
       const rawHour = Math.round(deg / 30);
       const nextHour = normalizeHour12(rawHour === 0 ? 12 : rawHour);
-      if (nextHour !== lastHourRef.current) {
+      if (nextHour !== prevH) {
+        if (
+          onPeriodFlip &&
+          ((prevH === 11 && nextHour === 12) || (prevH === 12 && nextHour === 11))
+        ) {
+          onPeriodFlip();
+        }
         lastHourRef.current = nextHour;
         playTick(soundEnabled);
         hapticLight(hapticsEnabled);
@@ -147,6 +166,7 @@ export default function AnalogClock({
         width={size}
         height={size}
         className="clock-svg"
+        style={{ touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}
         role="img"
         aria-label={`Analog clock showing ${normalizeHour12(hour)}:${String(normalizeMinute(minute)).padStart(2, '0')}`}
         onPointerDown={handleFacePointerDown}
