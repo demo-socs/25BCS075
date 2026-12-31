@@ -6,11 +6,20 @@ import MatchPairsGame from '../components/games/MatchPairsGame';
 import RoutineMatchGame from '../components/games/RoutineMatchGame';
 import OrderTimeGame from '../components/games/OrderTimeGame';
 import DurationChallengeGame from '../components/games/DurationChallengeGame';
+import MasterQuizGame from '../components/games/MasterQuizGame';
 import ElapsedTimeGame from '../components/games/ElapsedTimeGame';
 import ScreenBanner from '../components/common/ScreenBanner';
 import { useApp } from '../context/AppContext';
 
 const GAMES = [
+  {
+    id: 'master_quiz',
+    title: '10-Question Time Quiz',
+    desc: 'Test everything: clocks, routines & elapsed time!',
+    emoji: '📝',
+    tone: 'card-yellow',
+    stars: '8–20',
+  },
   {
     id: 'set_clock',
     title: 'Set the Clock',
@@ -87,6 +96,7 @@ export default function PlayScreen({ activeGame, onSelectGame }) {
           <span className="chip pink">{difficulty.toUpperCase()}</span>
         </div>
 
+        {activeGame === 'master_quiz' && <MasterQuizGame onExit={() => onSelectGame(null)} />}
         {activeGame === 'set_clock' && <SetClockGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}
         {activeGame === 'read_clock' && <ReadClockGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}
         {activeGame === 'match_pairs' && <MatchPairsGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}

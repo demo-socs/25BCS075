@@ -27,6 +27,7 @@ const DEFAULT_STATE = {
   dailyGoal: 25,
   completedLessons: [],
   gameWins: {
+    master_quiz: 0,
     set_clock: 0,
     read_clock: 0,
     match_pairs: 0,

@@ -11,6 +11,7 @@ import { getLevelInfo } from '../data/avatars';
 import { getAgeGroupInfo, getLanguageInfo } from '../data/profileOptions';
 
 const GAME_LABELS = [
+  { key: 'master_quiz', label: '10-Question Quiz', emoji: '📝' },
   { key: 'set_clock', label: 'Set the Clock', emoji: '🕰️' },
   { key: 'read_clock', label: 'Read the Clock', emoji: '👀' },
   { key: 'match_pairs', label: 'Match the Pair', emoji: '🃏' },
