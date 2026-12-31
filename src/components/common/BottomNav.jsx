@@ -21,7 +21,7 @@ export default function BottomNav({ activeTab, onChange }) {
         return (
           <button
             key={id}
-            className={`nav-item ${active ? 'active' : ''}`}
+            className={`nav-item tab-${id} ${active ? 'active' : ''}`}
             onClick={() => {
               playTap(state.settings.sound);
               onChange(id);
@@ -29,7 +29,7 @@ export default function BottomNav({ activeTab, onChange }) {
             aria-current={active ? 'page' : undefined}
           >
             <span className="nav-item-icon">
-              <Icon size={21} strokeWidth={active ? 2.6 : 2.1} />
+              <Icon size={22} strokeWidth={active ? 2.7 : 2.2} />
             </span>
             <span>{label}</span>
           </button>

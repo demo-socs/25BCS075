@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Volume2, Shuffle, Clock, Sun, Moon } from 'lucide-react';
 import AnalogClock from '../components/clock/AnalogClock';
 import DigitalReadout from '../components/clock/DigitalReadout';
+import ScreenBanner from '../components/common/ScreenBanner';
 import { useApp } from '../context/AppContext';
 import {
   addMinutes,
@@ -53,21 +54,22 @@ export default function SandboxScreen() {
 
   return (
     <div className="stack animate-slide">
-      <div>
-        <h1 className="screen-heading">Clock Lab</h1>
-        <p className="screen-sub" style={{ marginBottom: 8 }}>
-          Spin the hands freely, hear the time & discover patterns!
-        </p>
-      </div>
+      <ScreenBanner
+        tone="green"
+        pose={isNight ? 'sleepy' : 'lab'}
+        eyebrow="Free-Play Studio"
+        title="Clock Lab"
+        subtitle="Spin freely, hear times & explore!"
+      />
 
-      {/* Dynamic Sky Panel */}
-      <div className={`sky-panel ${dayPart.key}`} style={{ textAlign: 'center', boxShadow: '0 8px 24px rgba(43,45,66,0.09)' }}>
+      {/* Dynamic Pastel Sky Panel */}
+      <div className={`sky-panel ${dayPart.key}`} style={{ textAlign: 'center' }}>
         <div className="row-between" style={{ marginBottom: 8 }}>
           <span
             className="chip"
             style={{
-              background: isNight ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.8)',
-              color: isNight ? '#FFD166' : '#2B2D42',
+              background: isNight ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.88)',
+              color: isNight ? '#FDE047' : '#3B3355',
             }}
           >
             {dayPart.emoji} {dayPart.label}
@@ -76,8 +78,8 @@ export default function SandboxScreen() {
             className="chip"
             onClick={() => handleToggle(() => setPeriod((p) => (p === 'AM' ? 'PM' : 'AM')))}
             style={{
-              background: period === 'AM' ? '#FFB703' : '#4A6CF7',
-              color: period === 'AM' ? '#4A2D00' : '#FFFFFF',
+              background: period === 'AM' ? '#FDE047' : '#A78BFA',
+              color: period === 'AM' ? '#78350F' : '#FFFFFF',
             }}
           >
             {period === 'AM' ? <Sun size={13} /> : <Moon size={13} />} {period}
@@ -99,7 +101,7 @@ export default function SandboxScreen() {
           hapticsEnabled={state.settings.haptics}
         />
 
-        <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+        <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
           <DigitalReadout
             hour={time.hour}
             minute={time.minute}
@@ -107,7 +109,7 @@ export default function SandboxScreen() {
             showPeriod
             use24={state.settings.use24Hour}
           />
-          <div className="display" style={{ fontSize: 18, fontWeight: 600 }}>
+          <div className="display" style={{ fontSize: 19, fontWeight: 700 }}>
             “{timeToWords(time.hour, time.minute)}”
           </div>
           <button
@@ -117,17 +119,17 @@ export default function SandboxScreen() {
               speakTime(time.hour, time.minute, period, true);
             }}
           >
-            <Volume2 size={16} /> Say It Out Loud
+            <Volume2 size={17} /> Say It Out Loud
           </button>
         </div>
       </div>
 
       {/* Quick Time Jump Controls */}
-      <div className="card" style={{ padding: 12 }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: '#8C92AC', marginBottom: 8, textAlign: 'center' }}>
+      <div className="card card-blue" style={{ padding: 14 }}>
+        <div style={{ fontSize: 12, fontWeight: 800, color: '#0284C7', marginBottom: 10, textAlign: 'center' }}>
           TIME JUMP BUTTONS
         </div>
-        <div className="grid-3" style={{ marginBottom: 8 }}>
+        <div className="grid-3" style={{ marginBottom: 10 }}>
           <button className="btn btn-soft btn-sm" onClick={() => shiftMinutes(-15)}>−15m</button>
           <button className="btn btn-soft btn-sm" onClick={() => shiftMinutes(5)}>+5m</button>
           <button className="btn btn-soft btn-sm" onClick={() => shiftMinutes(15)}>+15m</button>
@@ -137,17 +139,17 @@ export default function SandboxScreen() {
         </div>
         <div className="grid-2">
           <button className="btn btn-teal btn-sm" onClick={setRealNow}>
-            <Clock size={15} /> Real Time Now
+            <Clock size={16} /> Real Time
           </button>
-          <button className="btn btn-primary btn-sm" onClick={setRandom}>
-            <Shuffle size={15} /> Random Time
+          <button className="btn btn-pink btn-sm" onClick={setRandom}>
+            <Shuffle size={16} /> Surprise Me
           </button>
         </div>
       </div>
 
       {/* Helper Toggles */}
-      <div className="card" style={{ padding: 14 }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: '#8C92AC', marginBottom: 10 }}>
+      <div className="card card-purple" style={{ padding: 14 }}>
+        <div style={{ fontSize: 12, fontWeight: 800, color: '#7C3AED', marginBottom: 10 }}>
           LEARNING HELPERS
         </div>
         <div className="row wrap" style={{ gap: 8 }}>

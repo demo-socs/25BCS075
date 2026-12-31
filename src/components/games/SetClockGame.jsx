@@ -121,7 +121,7 @@ export default function SetClockGame({ difficulty = 'easy', onExit }) {
         {showHint && (
           <div className="feedback-banner info" style={{ marginBottom: 10, justifyContent: 'center', fontSize: 13 }}>
             <Lightbulb size={16} />
-            Point red hand to <strong>{target.hour}</strong> and teal hand to <strong>{target.minute === 0 ? 12 : target.minute / 5}</strong>!
+            Point pink hand to <strong>{target.hour}</strong> and green hand to <strong>{target.minute === 0 ? 12 : target.minute / 5}</strong>!
           </div>
         )}
 

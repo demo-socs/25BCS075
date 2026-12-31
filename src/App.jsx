@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import TopBar from './components/common/TopBar';
 import BottomNav from './components/common/BottomNav';
+import PastelBackdrop from './components/common/PastelBackdrop';
 import ConfettiBurst from './components/common/ConfettiBurst';
 import BadgeModal from './components/common/BadgeModal';
 import HomeScreen from './screens/HomeScreen';
@@ -43,6 +44,7 @@ function AppShell() {
 
   return (
     <div className="app-viewport">
+      <PastelBackdrop />
       <div className="app-shell">
         <TopBar onProfileClick={() => openTab('progress')} />
 

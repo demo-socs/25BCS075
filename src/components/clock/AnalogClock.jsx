@@ -114,11 +114,11 @@ export default function AnalogClock({
     setActiveHand(null);
   };
 
-  const rimColor = darkMode ? '#5260A8' : '#FFB703';
-  const rimBottom = darkMode ? '#37427A' : '#FF9500';
-  const faceFill = darkMode ? '#1F2847' : '#FFFDF8';
-  const numColor = darkMode ? '#F4F7FF' : '#2B2D42';
-  const tickColor = darkMode ? '#6572AD' : '#CBD2E8';
+  const rimColor = darkMode ? '#A78BFA' : '#FDE047';
+  const rimBottom = darkMode ? '#6D28D9' : '#F59E0B';
+  const faceFill = darkMode ? '#2E2556' : '#FFFDF9';
+  const numColor = darkMode ? '#F5F3FF' : '#3B3355';
+  const tickColor = darkMode ? '#8B7CC8' : '#DDD6FE';
 
   const numbers = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   const minuteTicks = Array.from({ length: 60 }, (_, i) => i);
@@ -269,20 +269,20 @@ export default function AnalogClock({
             y1={center + 14}
             x2={center}
             y2={hourTipY}
-            stroke={highlightHand === 'minute' ? '#FFB5B5' : '#FF5D5D'}
+            stroke={highlightHand === 'minute' ? '#FBCFE8' : '#EC4899'}
             strokeWidth={activeHand === 'hour' ? '14' : '12'}
             strokeLinecap="round"
           />
           <polygon
             points={`${center},${hourTipY - 10} ${center - 9},${hourTipY + 6} ${center + 9},${hourTipY + 6}`}
-            fill={highlightHand === 'minute' ? '#FFB5B5' : '#FF5D5D'}
+            fill={highlightHand === 'minute' ? '#FBCFE8' : '#EC4899'}
           />
           {interactive && (
             <circle
               cx={center}
               cy={hourTipY - 2}
               r={activeHand === 'hour' ? 11 : 8}
-              fill="#FF5D5D"
+              fill="#EC4899"
               stroke="#FFFFFF"
               strokeWidth="2.5"
               opacity={activeHand === 'hour' ? 0.95 : 0.45}
@@ -304,20 +304,20 @@ export default function AnalogClock({
             y1={center + 16}
             x2={center}
             y2={minTipY}
-            stroke={highlightHand === 'hour' ? '#9BE5DC' : '#00A896'}
+            stroke={highlightHand === 'hour' ? '#A7F3D0' : '#10B981'}
             strokeWidth={activeHand === 'minute' ? '10.5' : '8.5'}
             strokeLinecap="round"
           />
           <polygon
             points={`${center},${minTipY - 10} ${center - 7.5},${minTipY + 5} ${center + 7.5},${minTipY + 5}`}
-            fill={highlightHand === 'hour' ? '#9BE5DC' : '#00A896'}
+            fill={highlightHand === 'hour' ? '#A7F3D0' : '#10B981'}
           />
           {interactive && (
             <circle
               cx={center}
               cy={minTipY - 2}
               r={activeHand === 'minute' ? 11 : 8}
-              fill="#00A896"
+              fill="#10B981"
               stroke="#FFFFFF"
               strokeWidth="2.5"
               opacity={activeHand === 'minute' ? 0.95 : 0.5}
@@ -331,11 +331,11 @@ export default function AnalogClock({
         {/* Optional floating teaching labels */}
         {showLabels && (
           <g pointerEvents="none">
-            <rect x={hourLabel.x - 21} y={hourLabel.y - 10} width="42" height="20" rx="10" fill="#FF5D5D" stroke="#FFFFFF" strokeWidth="2" />
+            <rect x={hourLabel.x - 21} y={hourLabel.y - 10} width="42" height="20" rx="10" fill="#EC4899" stroke="#FFFFFF" strokeWidth="2" />
             <text x={hourLabel.x} y={hourLabel.y + 0.5} textAnchor="middle" dominantBaseline="central" fill="#FFFFFF" fontFamily="Fredoka, sans-serif" fontSize="9.5" fontWeight="700">
               HOUR
             </text>
-            <rect x={minLabel.x - 20} y={minLabel.y - 10} width="40" height="20" rx="10" fill="#00A896" stroke="#FFFFFF" strokeWidth="2" />
+            <rect x={minLabel.x - 20} y={minLabel.y - 10} width="40" height="20" rx="10" fill="#10B981" stroke="#FFFFFF" strokeWidth="2" />
             <text x={minLabel.x} y={minLabel.y + 0.5} textAnchor="middle" dominantBaseline="central" fill="#FFFFFF" fontFamily="Fredoka, sans-serif" fontSize="9.5" fontWeight="700">
               MIN
             </text>
@@ -344,8 +344,8 @@ export default function AnalogClock({
       </svg>
 
       {interactive && (
-        <div style={{ marginTop: 8, fontSize: 12, fontWeight: 700, color: darkMode ? '#C6D1FF' : '#8C92AC' }}>
-          👆 Drag the <span style={{ color: '#FF5D5D' }}>red</span> or <span style={{ color: '#00A896' }}>teal</span> hand!
+        <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: darkMode ? '#E9D5FF' : '#635B80' }}>
+          👆 Drag the <span style={{ color: '#DB2777' }}>pink</span> or <span style={{ color: '#059669' }}>green</span> hand!
         </div>
       )}
     </div>

@@ -12,7 +12,10 @@ export default function TopBar({ onProfileClick }) {
   return (
     <header className="topbar">
       <button className="topbar-brand" onClick={onProfileClick} aria-label="Open profile and progress">
-        <div className="topbar-avatar" style={{ background: `linear-gradient(135deg, ${avatar.color}, #7B61FF)` }}>
+        <div
+          className="topbar-avatar"
+          style={{ background: `linear-gradient(135deg, ${avatar.color}, #A78BFA)` }}
+        >
           {avatar.emoji}
         </div>
         <div className="topbar-title-wrap" style={{ textAlign: 'left' }}>
@@ -23,11 +26,11 @@ export default function TopBar({ onProfileClick }) {
 
       <div className="topbar-stats">
         <span className="stat-pill streak" title="Daily streak">
-          <Flame size={14} fill="#FF5D5D" color="#FF5D5D" />
+          <Flame size={14} fill="#EC4899" color="#DB2777" />
           {state.streak}
         </span>
         <span className="stat-pill stars" title="Stars collected">
-          <Star size={14} fill="#FFB703" color="#D48800" />
+          <Star size={14} fill="#FBBF24" color="#B45309" />
           {state.stars}
         </span>
         <button
@@ -38,7 +41,7 @@ export default function TopBar({ onProfileClick }) {
             toggleSetting('sound');
           }}
         >
-          {state.settings.sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          {state.settings.sound ? <Volume2 size={19} /> : <VolumeX size={19} />}
         </button>
       </div>
     </header>

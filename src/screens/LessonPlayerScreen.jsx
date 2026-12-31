@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Lightbulb, Volume2 } from 'lucide-
 import AnalogClock from '../components/clock/AnalogClock';
 import DigitalReadout from '../components/clock/DigitalReadout';
 import ProgressBar from '../components/common/ProgressBar';
+import ClockMascot from '../components/common/ClockMascot';
 import { useApp } from '../context/AppContext';
 import { getDayPart, timeToWords, timesMatch } from '../utils/timeHelpers';
 import { playCorrect, playWrong, speakText } from '../utils/sound';
@@ -90,8 +91,10 @@ export default function LessonPlayerScreen({ lesson, onClose }) {
     return (
       <div className="stack animate-slide" style={{ paddingTop: 18 }}>
         <div className="card" style={{ textAlign: 'center', padding: 28 }}>
-          <div className="animate-float" style={{ fontSize: 64, marginBottom: 8 }}>🏆</div>
-          <div className="chip amber" style={{ marginBottom: 10 }}>+{lesson.starsReward} Stars!</div>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 6 }}>
+            <ClockMascot pose="trophy" size={118} className="animate-float" />
+          </div>
+          <div className="chip yellow" style={{ marginBottom: 10 }}>+{lesson.starsReward} Stars!</div>
           <h2 className="display" style={{ margin: '0 0 8px', fontSize: 26 }}>Lesson Complete!</h2>
           <p style={{ margin: '0 0 22px', color: '#5A5F7A', fontWeight: 700 }}>
             You rocked <strong>{lesson.title}</strong>! Your clock skills just leveled up.

@@ -1,4 +1,5 @@
 import React from 'react';
+import ClockMascot from './ClockMascot';
 
 export default function BadgeModal({ badge, onClose }) {
   if (!badge) return null;
@@ -6,31 +7,32 @@ export default function BadgeModal({ badge, onClose }) {
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="badge-modal-title">
       <div className="modal-card">
-        <div className="chip amber" style={{ marginBottom: 12 }}>🎉 New Sticker Unlocked!</div>
+        <div className="chip yellow" style={{ marginBottom: 8 }}>🎉 New Sticker Unlocked!</div>
+        <div style={{ display: 'flex', justifyContent: 'center', margin: '2px 0 8px' }}>
+          <ClockMascot pose="trophy" size={110} className="animate-float" />
+        </div>
         <div
-          className="animate-float"
           style={{
-            width: 96,
-            height: 96,
-            borderRadius: '50%',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '8px 16px',
+            borderRadius: 999,
             background: badge.color,
-            display: 'grid',
-            placeItems: 'center',
-            fontSize: 48,
-            margin: '8px auto 16px',
-            boxShadow: '0 8px 20px rgba(43,45,66,0.1)',
+            fontSize: 22,
+            marginBottom: 10,
           }}
         >
-          {badge.emoji}
+          <span>{badge.emoji}</span>
+          <span id="badge-modal-title" className="display" style={{ fontSize: 20, fontWeight: 700, color: '#3B3355' }}>
+            {badge.title}
+          </span>
         </div>
-        <h2 id="badge-modal-title" className="display" style={{ margin: '0 0 6px', fontSize: 24 }}>
-          {badge.title}
-        </h2>
-        <p style={{ margin: '0 0 20px', color: '#5A5F7A', fontWeight: 600 }}>
+        <p style={{ margin: '0 0 20px', color: '#635B80', fontWeight: 700 }}>
           {badge.desc}
         </p>
         <button className="btn btn-primary btn-block" onClick={onClose}>
-          Awesome! Keep Going
+          Yay! Keep Playing
         </button>
       </div>
     </div>

@@ -1,174 +1,230 @@
 import React from 'react';
-import { ArrowRight, Play, Compass, Sparkles, CheckCircle2 } from 'lucide-react';
-import AnalogClock from '../components/clock/AnalogClock';
+import { ChevronRight, Play } from 'lucide-react';
+import ClockMascot from '../components/common/ClockMascot';
 import ProgressBar from '../components/common/ProgressBar';
 import { useApp } from '../context/AppContext';
 import { LESSONS } from '../data/lessons';
-import { getGreeting, getNowTime } from '../utils/timeHelpers';
+import { BADGES } from '../data/badges';
+import { getGreeting } from '../utils/timeHelpers';
+import { playTap } from '../utils/sound';
 
 export default function HomeScreen({ onOpenTab, onStartLesson, onStartGame }) {
   const { state } = useApp();
-  const now = getNowTime();
   const nextLesson = LESSONS.find((l) => !state.completedLessons.includes(l.id)) || LESSONS[0];
   const dailyPct = Math.min(100, Math.round((state.dailyStarsToday / state.dailyGoal) * 100));
+  const totalGameWins = Object.values(state.gameWins).reduce((sum, v) => sum + v, 0);
+
+  const go = (fn) => {
+    playTap(state.settings.sound);
+    fn();
+  };
+
+  const ACTIVITY_CARDS = [
+    {
+      id: 'learn',
+      title: 'Learn the Clock',
+      desc: '6 friendly guided lessons step by step',
+      emoji: '📘',
+      tone: 'card-purple',
+      titleColor: '#4C1D95',
+      descColor: '#7C3AED',
+      pill: `${state.completedLessons.length}/${LESSONS.length} done`,
+      pillTone: 'purple',
+      action: () => onOpenTab('learn'),
+    },
+    {
+      id: 'practice',
+      title: 'Practice Time',
+      desc: 'Spin the hands & hear the time aloud',
+      emoji: '🕰️',
+      tone: 'card-green',
+      titleColor: '#14532D',
+      descColor: '#15803D',
+      pill: 'Clock Lab',
+      pillTone: 'green',
+      action: () => onOpenTab('sandbox'),
+    },
+    {
+      id: 'routine',
+      title: 'Daily Routine',
+      desc: 'Breakfast, school, play & bedtime clocks',
+      emoji: '🌞',
+      tone: 'card-yellow',
+      titleColor: '#78350F',
+      descColor: '#B45309',
+      pill: 'AM & PM',
+      pillTone: 'yellow',
+      action: () => onStartGame('routines'),
+    },
+    {
+      id: 'challenges',
+      title: 'Time Challenges',
+      desc: 'Fun mini-games, quizzes & match boards',
+      emoji: '🎮',
+      tone: 'card-pink',
+      titleColor: '#831843',
+      descColor: '#BE185D',
+      pill: `${totalGameWins} won`,
+      pillTone: 'pink',
+      action: () => onOpenTab('play'),
+    },
+    {
+      id: 'progress',
+      title: 'My Progress',
+      desc: 'View stars, levels & your sticker book',
+      emoji: '🏆',
+      tone: 'card-blue',
+      titleColor: '#0C4A6E',
+      descColor: '#0284C7',
+      pill: `${state.unlockedBadges.length}/${BADGES.length} badges`,
+      pillTone: 'blue',
+      action: () => onOpenTab('progress'),
+    },
+  ];
 
   return (
     <div className="stack animate-slide">
-      {/* Warm Welcome Hero */}
-      <div className="hero-card">
-        <div className="row-between" style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, opacity: 0.9, marginBottom: 4 }}>
-              {getGreeting()}, {state.profile.name}!
-            </div>
-            <h1 className="display" style={{ margin: '0 0 8px', fontSize: 25, lineHeight: 1.15 }}>
-              Ready to be a Time Hero?
-            </h1>
-            <button
-              className="btn btn-amber btn-sm"
-              onClick={() => onStartLesson(nextLesson.id)}
-              style={{ marginTop: 4 }}
-            >
-              <Play size={15} fill="#4A2D00" />
-              {state.completedLessons.length === LESSONS.length ? 'Replay Lesson 1' : `Lesson ${nextLesson.number}: ${nextLesson.title}`}
-            </button>
-          </div>
-
-          <div className="animate-float" style={{ flexShrink: 0, marginLeft: 8 }}>
-            <AnalogClock hour={now.hour} minute={now.minute} size={102} showSmile />
-          </div>
-        </div>
-      </div>
-
-      {/* Daily Goal Card */}
-      <div className="card">
-        <div className="row-between" style={{ marginBottom: 8 }}>
-          <div className="row" style={{ gap: 8 }}>
-            <span style={{ fontSize: 22 }}>🎯</span>
-            <div>
-              <div className="display" style={{ fontSize: 16, fontWeight: 700 }}>Today’s Star Goal</div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#8C92AC' }}>
-                {state.dailyStarsToday} / {state.dailyGoal} stars earned today
-              </div>
-            </div>
-          </div>
-          <span className={`chip ${dailyPct >= 100 ? 'green' : 'amber'}`}>
-            {dailyPct >= 100 ? 'Done! 🎉' : `${dailyPct}%`}
-          </span>
-        </div>
-        <ProgressBar value={state.dailyStarsToday} max={state.dailyGoal} />
-      </div>
-
-      {/* Quick Action Cards */}
-      <div className="section-label" style={{ marginBottom: 2 }}>
-        <span>Jump Right In</span>
-        <button style={{ fontSize: 13, fontWeight: 700, color: '#4A6CF7' }} onClick={() => onOpenTab('play')}>
-          All games →
-        </button>
-      </div>
-
-      <div className="grid-2">
-        <button
-          className="card"
-          onClick={() => onStartGame('set_clock')}
-          style={{ textAlign: 'left', padding: 14, background: 'linear-gradient(180deg, #FFF5F5, #FFFFFF)', borderColor: '#FFD5D5' }}
-        >
-          <div style={{ fontSize: 30, marginBottom: 6 }}>🕰️</div>
-          <div className="display" style={{ fontSize: 16, fontWeight: 700, color: '#2B2D42' }}>Set the Clock</div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#8C92AC' }}>Spin hands to match!</div>
-        </button>
-
-        <button
-          className="card"
-          onClick={() => onStartGame('read_clock')}
-          style={{ textAlign: 'left', padding: 14, background: 'linear-gradient(180deg, #ECFCFA, #FFFFFF)', borderColor: '#B8EFE7' }}
-        >
-          <div style={{ fontSize: 30, marginBottom: 6 }}>👀</div>
-          <div className="display" style={{ fontSize: 16, fontWeight: 700, color: '#2B2D42' }}>Read the Clock</div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#8C92AC' }}>Quick quiz challenge</div>
-        </button>
-
-        <button
-          className="card"
-          onClick={() => onOpenTab('sandbox')}
-          style={{ textAlign: 'left', padding: 14, background: 'linear-gradient(180deg, #F0F3FF, #FFFFFF)', borderColor: '#CFD8FF' }}
-        >
-          <Compass size={28} color="#4A6CF7" style={{ marginBottom: 6 }} />
-          <div className="display" style={{ fontSize: 16, fontWeight: 700, color: '#2B2D42' }}>Clock Lab</div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#8C92AC' }}>Play & listen free</div>
-        </button>
-
-        <button
-          className="card"
-          onClick={() => onStartGame('routines')}
-          style={{ textAlign: 'left', padding: 14, background: 'linear-gradient(180deg, #FFF9E6, #FFFFFF)', borderColor: '#FFE599' }}
-        >
-          <div style={{ fontSize: 30, marginBottom: 6 }}>🌞</div>
-          <div className="display" style={{ fontSize: 16, fontWeight: 700, color: '#2B2D42' }}>Day Routines</div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#8C92AC' }}>AM & PM adventures</div>
-        </button>
-      </div>
-
-      {/* Learning Journey Preview */}
-      <div className="section-label" style={{ marginBottom: 2 }}>
-        <span className="row" style={{ gap: 6 }}>
-          <Sparkles size={16} color="#FFB703" /> Learning Path
-        </span>
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#00A896' }}>
-          {state.completedLessons.length}/{LESSONS.length} done
-        </span>
-      </div>
-
-      <div className="card" style={{ padding: 12 }}>
-        {LESSONS.slice(0, 3).map((lesson, idx) => {
-          const done = state.completedLessons.includes(lesson.id);
-          return (
-            <button
-              key={lesson.id}
-              onClick={() => onStartLesson(lesson.id)}
+      {/* Logo + Welcome Message + Animated Smiling Clock Mascot */}
+      <section className="screen-banner tone-blue" style={{ padding: '20px 16px 20px 20px' }}>
+        <div className="screen-banner-copy">
+          {/* Clockwise Kids Logo Badge */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '5px 12px 5px 6px',
+              borderRadius: 999,
+              background: 'rgba(255, 255, 255, 0.9)',
+              boxShadow: '0 3px 0 rgba(56, 189, 248, 0.28)',
+              marginBottom: 10,
+            }}
+          >
+            <img
+              src="/icon.svg"
+              alt="Clockwise Kids logo"
+              width={26}
+              height={26}
+              style={{ borderRadius: 8, display: 'block' }}
+            />
+            <span
+              className="display"
               style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                padding: '10px 8px',
-                textAlign: 'left',
-                borderBottom: idx < 2 ? '1.5px solid #F3EAD9' : 'none',
+                fontSize: 13.5,
+                fontWeight: 700,
+                background: 'linear-gradient(90deg, #7C3AED, #EC4899, #0284C7)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
               }}
             >
-              <div
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 14,
-                  background: lesson.softBg,
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontSize: 22,
-                  flexShrink: 0,
-                }}
-              >
-                {lesson.emoji}
+              Clockwise Kids
+            </span>
+          </div>
+
+          <h1 className="screen-banner-title" style={{ fontSize: 25 }}>
+            {getGreeting()},<br />{state.profile.name}!
+          </h1>
+          <p className="screen-banner-sub" style={{ fontSize: 13.5, marginTop: 6 }}>
+            Welcome! Ready to have fun telling time today?
+          </p>
+
+          <button
+            className="btn btn-amber btn-sm"
+            style={{ marginTop: 12 }}
+            onClick={() => go(() => onStartLesson(nextLesson.id))}
+          >
+            <Play size={15} fill="#78350F" />
+            {state.completedLessons.length === LESSONS.length ? 'Replay Lesson 1' : `Continue Lesson ${nextLesson.number}`}
+          </button>
+        </div>
+
+        <div className="animate-float screen-banner-mascot">
+          <ClockMascot pose="happy" size={112} />
+        </div>
+      </section>
+
+      {/* Compact Daily Star Goal Strip */}
+      <div className="card" style={{ padding: '12px 16px' }}>
+        <div className="row-between" style={{ marginBottom: 6 }}>
+          <span className="display" style={{ fontSize: 14.5, fontWeight: 700, color: '#3B3355' }}>
+            ⭐ Today’s Star Goal
+          </span>
+          <span className={`chip ${dailyPct >= 100 ? 'green' : 'yellow'}`} style={{ padding: '3px 10px', fontSize: 11.5 }}>
+            {state.dailyStarsToday} / {state.dailyGoal} stars
+          </span>
+        </div>
+        <ProgressBar value={state.dailyStarsToday} max={state.dailyGoal} height={12} />
+      </div>
+
+      {/* Section Title */}
+      <div className="section-label">
+        <span>Pick an Activity 🌈</span>
+      </div>
+
+      {/* Five Clickable Pastel Activity Cards */}
+      <div className="stack" style={{ gap: 12 }}>
+        {ACTIVITY_CARDS.map((card) => (
+          <button
+            key={card.id}
+            onClick={() => go(card.action)}
+            className={`card ${card.tone}`}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+              padding: '15px 16px',
+              textAlign: 'left',
+              minHeight: 84,
+            }}
+          >
+            <div
+              style={{
+                width: 60,
+                height: 60,
+                borderRadius: 20,
+                background: '#FFFFFF',
+                display: 'grid',
+                placeItems: 'center',
+                fontSize: 32,
+                flexShrink: 0,
+                boxShadow: '0 4px 0 rgba(59, 51, 85, 0.08)',
+              }}
+            >
+              {card.emoji}
+            </div>
+
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="row-between" style={{ gap: 6, marginBottom: 3 }}>
+                <span className="display" style={{ fontSize: 18, fontWeight: 700, color: card.titleColor }}>
+                  {card.title}
+                </span>
               </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="display" style={{ fontSize: 15, fontWeight: 700 }}>{lesson.title}</div>
-                <div style={{ fontSize: 12, fontWeight: 600, color: '#8C92AC' }}>{lesson.subtitle}</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: card.descColor, marginBottom: 6, lineHeight: 1.25 }}>
+                {card.desc}
               </div>
-              {done ? (
-                <CheckCircle2 size={22} color="#22C55E" />
-              ) : (
-                <ArrowRight size={18} color="#8C92AC" />
-              )}
-            </button>
-          );
-        })}
-        <button
-          className="btn btn-soft btn-sm btn-block"
-          style={{ marginTop: 10 }}
-          onClick={() => onOpenTab('learn')}
-        >
-          View All {LESSONS.length} Lessons
-        </button>
+              <span className={`chip ${card.pillTone}`} style={{ padding: '3px 10px', fontSize: 11, border: '1.5px solid #FFFFFF' }}>
+                {card.pill}
+              </span>
+            </div>
+
+            <div
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                background: 'rgba(255, 255, 255, 0.85)',
+                display: 'grid',
+                placeItems: 'center',
+                flexShrink: 0,
+                color: card.descColor,
+              }}
+            >
+              <ChevronRight size={20} strokeWidth={2.8} />
+            </div>
+          </button>
+        ))}
       </div>
     </div>
   );

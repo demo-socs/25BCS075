@@ -5,6 +5,7 @@ import ReadClockGame from '../components/games/ReadClockGame';
 import MatchPairsGame from '../components/games/MatchPairsGame';
 import RoutineGame from '../components/games/RoutineGame';
 import ElapsedTimeGame from '../components/games/ElapsedTimeGame';
+import ScreenBanner from '../components/common/ScreenBanner';
 import { useApp } from '../context/AppContext';
 
 const GAMES = [
@@ -13,8 +14,7 @@ const GAMES = [
     title: 'Set the Clock',
     desc: 'Drag the hands to match the target time!',
     emoji: '🕰️',
-    color: '#FF5D5D',
-    bg: '#FFEAEA',
+    tone: 'card-pink',
     stars: '8–14',
   },
   {
@@ -22,8 +22,7 @@ const GAMES = [
     title: 'Read the Clock',
     desc: 'Spot the right digital & word time fast.',
     emoji: '👀',
-    color: '#00A896',
-    bg: '#E0F7F4',
+    tone: 'card-green',
     stars: '8–14',
   },
   {
@@ -31,8 +30,7 @@ const GAMES = [
     title: 'Match the Pair',
     desc: 'Pair up analog faces with digital twins.',
     emoji: '🃏',
-    color: '#FF6B9D',
-    bg: '#FFEBF2',
+    tone: 'card-blue',
     stars: '10',
   },
   {
@@ -40,8 +38,7 @@ const GAMES = [
     title: 'Daily Routines',
     desc: 'Breakfast, school, dinner & bedtime clocks!',
     emoji: '🌞',
-    color: '#FFB703',
-    bg: '#FFF3D1',
+    tone: 'card-yellow',
     stars: '10',
   },
   {
@@ -49,8 +46,7 @@ const GAMES = [
     title: 'Time Travel',
     desc: 'Jump ahead 15, 30, or 60 minutes!',
     emoji: '🚀',
-    color: '#7B61FF',
-    bg: '#F1EDFF',
+    tone: 'card-purple',
     stars: '12',
   },
 ];
@@ -67,10 +63,10 @@ export default function PlayScreen({ activeGame, onSelectGame }) {
           <button className="btn btn-soft btn-sm" onClick={() => onSelectGame(null)}>
             <ArrowLeft size={16} /> Games
           </button>
-          <span className="display" style={{ fontSize: 16, fontWeight: 700 }}>
+          <span className="display" style={{ fontSize: 16.5, fontWeight: 700 }}>
             {meta?.emoji} {meta?.title}
           </span>
-          <span className="chip">{difficulty.toUpperCase()}</span>
+          <span className="chip pink">{difficulty.toUpperCase()}</span>
         </div>
 
         {activeGame === 'set_clock' && <SetClockGame difficulty={difficulty} onExit={() => onSelectGame(null)} />}
@@ -84,23 +80,24 @@ export default function PlayScreen({ activeGame, onSelectGame }) {
 
   return (
     <div className="stack animate-slide">
-      <div>
-        <h1 className="screen-heading">Clock Arcade</h1>
-        <p className="screen-sub" style={{ marginBottom: 12 }}>
-          Pick your level and play to earn shiny stars!
-        </p>
-      </div>
+      <ScreenBanner
+        tone="pink"
+        pose="play"
+        eyebrow="Mini-Games"
+        title="Clock Arcade"
+        subtitle="Play, laugh & win sparkling stars!"
+      />
 
       {/* Difficulty selector */}
-      <div className="card" style={{ padding: 12 }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: '#8C92AC', marginBottom: 8, textAlign: 'center' }}>
-          DIFFICULTY LEVEL
+      <div className="card" style={{ padding: 14 }}>
+        <div style={{ fontSize: 12, fontWeight: 800, color: '#9288B0', marginBottom: 8, textAlign: 'center' }}>
+          PICK YOUR LEVEL
         </div>
         <div className="segmented" role="group" aria-label="Difficulty level">
           {[
             { id: 'easy', label: '🌱 Easy' },
             { id: 'medium', label: '⭐ Medium' },
-            { id: 'hard', label: '🔥 Hard' },
+            { id: 'hard', label: '🚀 Hard' },
           ].map((lvl) => (
             <button
               key={lvl.id}
@@ -111,10 +108,10 @@ export default function PlayScreen({ activeGame, onSelectGame }) {
             </button>
           ))}
         </div>
-        <div style={{ fontSize: 12, fontWeight: 700, color: '#8C92AC', marginTop: 8, textAlign: 'center' }}>
-          {difficulty === 'easy' && "Hours & half-past (:00, :30)"}
-          {difficulty === 'medium' && "Includes quarter hours (:00, :15, :30, :45)"}
-          {difficulty === 'hard' && "Every 5 minutes around the whole clock!"}
+        <div style={{ fontSize: 12.5, fontWeight: 700, color: '#635B80', marginTop: 8, textAlign: 'center' }}>
+          {difficulty === 'easy' && 'Hours & half-past (:00, :30)'}
+          {difficulty === 'medium' && 'Includes quarter hours (:00, :15, :30, :45)'}
+          {difficulty === 'hard' && 'Every 5 minutes around the whole clock!'}
         </div>
       </div>
 
@@ -124,7 +121,7 @@ export default function PlayScreen({ activeGame, onSelectGame }) {
           return (
             <button
               key={game.id}
-              className="card"
+              className={`card ${game.tone}`}
               onClick={() => onSelectGame(game.id)}
               style={{
                 width: '100%',
@@ -136,29 +133,30 @@ export default function PlayScreen({ activeGame, onSelectGame }) {
             >
               <div
                 style={{
-                  width: 58,
-                  height: 58,
-                  borderRadius: 18,
-                  background: game.bg,
+                  width: 62,
+                  height: 62,
+                  borderRadius: 20,
+                  background: '#FFFFFF',
                   display: 'grid',
                   placeItems: 'center',
-                  fontSize: 30,
+                  fontSize: 33,
                   flexShrink: 0,
+                  boxShadow: '0 4px 0 rgba(59,51,85,0.08)',
                 }}
               >
                 {game.emoji}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="display" style={{ fontSize: 17, fontWeight: 700 }}>{game.title}</div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#5A5F7A', marginBottom: 4 }}>
+                <div className="display" style={{ fontSize: 18, fontWeight: 700, color: '#3B3355' }}>{game.title}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#635B80', marginBottom: 6 }}>
                   {game.desc}
                 </div>
                 <div className="row" style={{ gap: 8 }}>
-                  <span className="chip amber" style={{ padding: '3px 9px', fontSize: 11 }}>
+                  <span className="chip yellow" style={{ padding: '4px 10px', fontSize: 11.5 }}>
                     ⭐ +{game.stars}
                   </span>
                   {wins > 0 && (
-                    <span className="chip green" style={{ padding: '3px 9px', fontSize: 11 }}>
+                    <span className="chip green" style={{ padding: '4px 10px', fontSize: 11.5 }}>
                       Won {wins}×
                     </span>
                   )}
