@@ -157,7 +157,16 @@ function AppShell() {
             )}
 
             {current.screen === 'lesson' && activeLesson && (
-              <LessonPlayerScreen lesson={activeLesson} onClose={goBack} />
+              <LessonPlayerScreen
+                lesson={activeLesson}
+                onClose={goBack}
+                onSelectLesson={(lessonId) =>
+                  setHistory((prev) => [
+                    ...prev.slice(0, -1),
+                    { screen: 'lesson', params: { lessonId } },
+                  ])
+                }
+              />
             )}
 
             {current.screen === 'practice' && <SandboxScreen />}

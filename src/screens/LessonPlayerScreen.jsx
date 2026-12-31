@@ -1,18 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Lightbulb, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, Volume2 } from 'lucide-react';
 import AnalogClock from '../components/clock/AnalogClock';
 import DigitalReadout from '../components/clock/DigitalReadout';
 import ProgressBar from '../components/common/ProgressBar';
 import ClockMascot from '../components/common/ClockMascot';
 import { useApp } from '../context/AppContext';
+import { LESSONS } from '../data/lessons';
 import { getDayPart, timeToWords, timesMatch } from '../utils/timeHelpers';
-import { playCorrect, playWrong, speakText } from '../utils/sound';
+import { playCorrect, playTap, playWrong, speakText } from '../utils/sound';
 import { hapticSuccess, hapticError } from '../utils/haptics';
 
-export default function LessonPlayerScreen({ lesson, onClose }) {
+export default function LessonPlayerScreen({ lesson, onClose, onSelectLesson }) {
   const { state, completeLesson } = useApp();
   const [stepIdx, setStepIdx] = useState(0);
   const step = lesson.steps[stepIdx];
+
+  const lessonIdx = LESSONS.findIndex((l) => l.id === lesson.id);
+  const prevLesson = lessonIdx > 0 ? LESSONS[lessonIdx - 1] : null;
+  const nextLesson = lessonIdx >= 0 && lessonIdx < LESSONS.length - 1 ? LESSONS[lessonIdx + 1] : null;
+  const isAlreadyCompleted = state.completedLessons.includes(lesson.id);
 
   const [clockTime, setClockTime] = useState({
     hour: step.startHour ?? step.hour ?? 3,
@@ -23,8 +29,15 @@ export default function LessonPlayerScreen({ lesson, onClose }) {
   const [showHint, setShowHint] = useState(false);
   const [finished, setFinished] = useState(false);
 
+  // Reset step & finish state when switching lessons
   useEffect(() => {
-    const s = lesson.steps[stepIdx];
+    setStepIdx(0);
+    setFinished(false);
+  }, [lesson.id]);
+
+  // Reset clock & feedback when changing step or lesson
+  useEffect(() => {
+    const s = lesson.steps[stepIdx] || lesson.steps[0];
     setClockTime({
       hour: s.startHour ?? s.hour ?? 3,
       minute: s.startMinute ?? s.minute ?? 0,
@@ -34,7 +47,7 @@ export default function LessonPlayerScreen({ lesson, onClose }) {
     setShowHint(false);
   }, [lesson, stepIdx]);
 
-  const goNext = () => {
+  const goNextStep = () => {
     if (stepIdx + 1 >= lesson.steps.length) {
       completeLesson(lesson.id, lesson.title, lesson.starsReward);
       setFinished(true);
@@ -89,19 +102,40 @@ export default function LessonPlayerScreen({ lesson, onClose }) {
 
   if (finished) {
     return (
-      <div className="stack animate-slide" style={{ paddingTop: 18 }}>
-        <div className="card" style={{ textAlign: 'center', padding: 28 }}>
+      <div className="stack animate-slide" style={{ paddingTop: 12 }}>
+        <div className="card" style={{ textAlign: 'center', padding: 26 }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 6 }}>
             <ClockMascot pose="trophy" size={118} className="animate-float" />
           </div>
           <div className="chip yellow" style={{ marginBottom: 10 }}>+{lesson.starsReward} Stars!</div>
           <h2 className="display" style={{ margin: '0 0 8px', fontSize: 26 }}>Lesson Complete!</h2>
-          <p style={{ margin: '0 0 22px', color: '#5A5F7A', fontWeight: 700 }}>
-            You rocked <strong>{lesson.title}</strong>! Your clock skills just leveled up.
+          <p style={{ margin: '0 0 20px', color: '#635B80', fontWeight: 700 }}>
+            You rocked <strong>{lesson.title}</strong>! ({state.completedLessons.length}/{LESSONS.length} lessons completed)
           </p>
-          <button className="btn btn-primary btn-block" onClick={onClose}>
-            Back to Adventures
-          </button>
+          <div className="stack" style={{ gap: 10 }}>
+            {nextLesson && onSelectLesson && (
+              <button
+                className="btn btn-success btn-block"
+                onClick={() => onSelectLesson(nextLesson.id)}
+              >
+                Next Lesson: {nextLesson.title} <ArrowRight size={18} />
+              </button>
+            )}
+            <div className="grid-2">
+              {prevLesson && onSelectLesson ? (
+                <button className="btn btn-soft btn-sm" onClick={() => onSelectLesson(prevLesson.id)}>
+                  <ChevronLeft size={16} /> Prev Lesson
+                </button>
+              ) : (
+                <button className="btn btn-soft btn-sm" onClick={() => { setStepIdx(0); setFinished(false); }}>
+                  Replay Lesson
+                </button>
+              )}
+              <button className="btn btn-primary btn-sm" onClick={onClose}>
+                All Lessons
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -113,12 +147,16 @@ export default function LessonPlayerScreen({ lesson, onClose }) {
     <div className="stack animate-slide">
       <div className="row-between">
         <button className="btn btn-soft btn-sm" onClick={onClose}>
-          <ArrowLeft size={16} /> Back
+          <ArrowLeft size={16} /> Lessons
         </button>
-        <span className="display" style={{ fontSize: 14, fontWeight: 700, color: '#5A5F7A' }}>
-          {lesson.emoji} {lesson.title}
-        </span>
-        <span className="chip">{stepIdx + 1}/{lesson.steps.length}</span>
+        <div className="row" style={{ gap: 6 }}>
+          {isAlreadyCompleted && (
+            <span className="chip green" style={{ padding: '4px 9px', fontSize: 11 }}>
+              <CheckCircle2 size={13} /> Done
+            </span>
+          )}
+          <span className="chip purple">{stepIdx + 1}/{lesson.steps.length}</span>
+        </div>
       </div>
 
       <ProgressBar value={stepIdx + 1} max={lesson.steps.length} color={lesson.color} height={10} />
@@ -137,10 +175,10 @@ export default function LessonPlayerScreen({ lesson, onClose }) {
           </button>
         </div>
 
-        <h2 className="display" style={{ margin: '0 0 6px', fontSize: 22, color: dayPart?.key === 'night' ? '#FFFFFF' : '#2B2D42' }}>
+        <h2 className="display" style={{ margin: '0 0 6px', fontSize: 22, color: dayPart?.key === 'night' ? '#FFFFFF' : '#3B3355' }}>
           {step.title}
         </h2>
-        <p style={{ margin: '0 0 14px', fontSize: 14, fontWeight: 600, color: dayPart?.key === 'night' ? '#DCE3FF' : '#5A5F7A' }}>
+        <p style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 700, color: dayPart?.key === 'night' ? '#E9D5FF' : '#635B80' }}>
           {step.text}
         </p>
 
@@ -160,10 +198,39 @@ export default function LessonPlayerScreen({ lesson, onClose }) {
           showMinuteNumbers={Boolean(step.showMinuteNumbers)}
           showQuarters={Boolean(step.showQuarters)}
           showLabels={Boolean(step.showLabels)}
+          highlightHand={step.highlightHand || null}
           darkMode={dayPart?.key === 'night'}
           soundEnabled={state.settings.sound}
           hapticsEnabled={state.settings.haptics}
         />
+
+        {/* Visual quick-tap examples */}
+        {step.examples && step.examples.length > 0 && (
+          <div style={{ marginTop: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 800, color: '#9288B0', marginBottom: 6 }}>
+              TAP AN EXAMPLE:
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 7 }}>
+              {step.examples.map((ex) => {
+                const active = timesMatch(clockTime, ex);
+                return (
+                  <button
+                    key={ex.label}
+                    type="button"
+                    className={`toggle-chip ${active ? 'on' : ''}`}
+                    style={{ fontSize: 12.5, padding: '6px 12px' }}
+                    onClick={() => {
+                      playTap(state.settings.sound);
+                      setClockTime({ hour: ex.hour, minute: ex.minute });
+                    }}
+                  >
+                    {ex.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {(step.type === 'explore' || step.type === 'set') && (
           <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
@@ -174,7 +241,7 @@ export default function LessonPlayerScreen({ lesson, onClose }) {
               showPeriod={Boolean(step.period)}
               compact
             />
-            <span style={{ fontSize: 13, fontWeight: 700, color: dayPart?.key === 'night' ? '#DCE3FF' : '#5A5F7A' }}>
+            <span style={{ fontSize: 13.5, fontWeight: 700, color: dayPart?.key === 'night' ? '#E9D5FF' : '#635B80' }}>
               “{timeToWords(clockTime.hour, clockTime.minute)}”
             </span>
           </div>
@@ -235,21 +302,21 @@ export default function LessonPlayerScreen({ lesson, onClose }) {
           </div>
         )}
 
-        {/* Actions */}
+        {/* Step Actions */}
         <div style={{ marginTop: 16 }}>
           {step.type === 'explore' ? (
-            <button className="btn btn-primary btn-block" onClick={goNext}>
+            <button className="btn btn-primary btn-block" onClick={goNextStep}>
               {stepIdx + 1 === lesson.steps.length ? 'Finish Lesson' : 'Got It! Next'} <ArrowRight size={18} />
             </button>
           ) : feedback === 'correct' ? (
-            <button className="btn btn-success btn-block" onClick={goNext}>
+            <button className="btn btn-success btn-block" onClick={goNextStep}>
               {stepIdx + 1 === lesson.steps.length ? 'Claim Stars!' : 'Next Step'} <ArrowRight size={18} />
             </button>
           ) : step.type === 'set' ? (
             <div className="row">
               {step.hint && (
                 <button className="btn btn-soft btn-sm" style={{ minHeight: 50 }} onClick={() => setShowHint((h) => !h)}>
-                  <Lightbulb size={18} color="#FFB703" /> Hint
+                  <Lightbulb size={18} color="#F59E0B" /> Hint
                 </button>
               )}
               <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleSetCheck}>
@@ -258,11 +325,37 @@ export default function LessonPlayerScreen({ lesson, onClose }) {
             </div>
           ) : step.hint ? (
             <button className="btn btn-soft btn-sm" onClick={() => setShowHint((h) => !h)}>
-              <Lightbulb size={16} color="#FFB703" /> Need a Hint?
+              <Lightbulb size={16} color="#F59E0B" /> Need a Hint?
             </button>
           ) : null}
         </div>
       </div>
+
+      {/* Previous & Next Lesson Navigation Bar */}
+      {onSelectLesson && (
+        <div className="grid-2" style={{ gap: 10 }}>
+          <button
+            className="btn btn-soft btn-sm"
+            disabled={!prevLesson}
+            onClick={() => {
+              playTap(state.settings.sound);
+              onSelectLesson(prevLesson.id);
+            }}
+          >
+            <ChevronLeft size={16} /> Prev Lesson
+          </button>
+          <button
+            className="btn btn-soft btn-sm"
+            disabled={!nextLesson}
+            onClick={() => {
+              playTap(state.settings.sound);
+              onSelectLesson(nextLesson.id);
+            }}
+          >
+            Next Lesson <ChevronRight size={16} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
