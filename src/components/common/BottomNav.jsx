@@ -20,7 +20,7 @@ export default function BottomNav({ activeScreen, onChange }) {
       ? 'learn'
       : activeScreen === 'routine'
         ? 'home'
-        : activeScreen === 'parent' || activeScreen === 'settings'
+        : activeScreen === 'parent' || activeScreen === 'reports' || activeScreen === 'settings'
           ? 'rewards'
           : activeScreen;
 

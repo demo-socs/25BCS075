@@ -13,6 +13,7 @@ const SCREEN_TITLES = {
   challenges: 'Time Challenges',
   rewards: 'My Rewards',
   parent: 'Parent Dashboard',
+  reports: 'Learning Report',
   settings: 'Settings',
 };
 

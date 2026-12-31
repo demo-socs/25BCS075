@@ -15,6 +15,7 @@ import SandboxScreen from './screens/SandboxScreen';
 import DailyRoutineScreen from './screens/DailyRoutineScreen';
 import ProgressScreen from './screens/ProgressScreen';
 import ParentDashboardScreen from './screens/ParentDashboardScreen';
+import LearningReportScreen from './screens/LearningReportScreen';
 import SettingsScreen from './screens/SettingsScreen';
 import { LESSONS } from './data/lessons';
 
@@ -187,6 +188,8 @@ function AppShell() {
             {current.screen === 'parent' && (
               <ParentDashboardScreen onNavigate={navigate} />
             )}
+
+            {current.screen === 'reports' && <LearningReportScreen />}
 
             {current.screen === 'settings' && (
               <SettingsScreen onNavigate={navigate} />

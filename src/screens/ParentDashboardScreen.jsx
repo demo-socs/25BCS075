@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ShieldCheck, CheckCircle2, Circle, Settings, Trash2, Lock, Minus, Plus, Award } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, Circle, Settings, Trash2, Lock, Minus, Plus, Award, FileText } from 'lucide-react';
 import ScreenBanner from '../components/common/ScreenBanner';
 import ChildProfileCard from '../components/common/ChildProfileCard';
 import ProgressBar from '../components/common/ProgressBar';
@@ -406,6 +406,15 @@ export default function ParentDashboardScreen({ onNavigate }) {
           </div>
         )}
       </div>
+
+      {/* Detailed Printable Learning Reports Button */}
+      <button
+        type="button"
+        className="btn btn-blue btn-block"
+        onClick={() => onNavigate('reports')}
+      >
+        <FileText size={19} /> View Detailed Report &amp; Export PDF
+      </button>
 
       {/* Quick Actions */}
       <div className="grid-2">

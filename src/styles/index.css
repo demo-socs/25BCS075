@@ -1226,3 +1226,38 @@ button.card:active {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Clean Print / Export PDF Styling for Learning Reports */
+@media print {
+  body, html, .app-viewport, .app-shell, .app-content {
+    background: #FFFFFF !important;
+    max-width: none !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .pastel-bg-decor,
+  .topbar,
+  .bottom-nav,
+  .confetti-layer,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-report-root {
+    padding: 12px 16px !important;
+  }
+
+  .card {
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 1.5px solid #DCD2F2 !important;
+  }
+}

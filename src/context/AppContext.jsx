@@ -44,7 +44,23 @@ const DEFAULT_STATE = {
     correctAnswers: 0,
     incorrectAnswers: 0,
   },
+  weeklyActivity: {}, // { 'YYYY-MM-DD': { stars, lessons, games, attempted, correct } }
 };
+
+function bumpWeekly(weekly = {}, patch = {}) {
+  const key = todayKey();
+  const prev = weekly[key] || { stars: 0, lessons: 0, games: 0, attempted: 0, correct: 0 };
+  return {
+    ...weekly,
+    [key]: {
+      stars: prev.stars + (patch.stars || 0),
+      lessons: prev.lessons + (patch.lessons || 0),
+      games: prev.games + (patch.games || 0),
+      attempted: prev.attempted + (patch.attempted || 0),
+      correct: prev.correct + (patch.correct || 0),
+    },
+  };
+}
 
 function loadInitialState() {
   try {
@@ -74,6 +90,7 @@ function loadInitialState() {
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
       gameWins: { ...DEFAULT_STATE.gameWins, ...(parsed.gameWins || {}) },
       stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) },
+      weeklyActivity: parsed.weeklyActivity || {},
       lastActiveDate: today,
       streak,
       dailyStarsToday,
@@ -145,6 +162,7 @@ export function AppProvider({ children }) {
         stars: prev.stars + amount,
         dailyStarsToday: prev.dailyStarsToday + amount,
         lastActiveDate: todayKey(),
+        weeklyActivity: bumpWeekly(prev.weeklyActivity, { stars: amount }),
         recentActivity: [activityItem, ...prev.recentActivity].slice(0, 12),
       };
       const unlockedBadges = evaluateBadges(draft);
@@ -171,6 +189,7 @@ export function AppProvider({ children }) {
         stars: prev.stars + earned,
         dailyStarsToday: prev.dailyStarsToday + earned,
         lastActiveDate: todayKey(),
+        weeklyActivity: bumpWeekly(prev.weeklyActivity, { stars: earned, lessons: 1 }),
         recentActivity: [activityItem, ...prev.recentActivity].slice(0, 12),
       };
       const unlockedBadges = evaluateBadges(draft);
@@ -197,6 +216,7 @@ export function AppProvider({ children }) {
         stars: prev.stars + starsReward,
         dailyStarsToday: prev.dailyStarsToday + starsReward,
         lastActiveDate: todayKey(),
+        weeklyActivity: bumpWeekly(prev.weeklyActivity, { stars: starsReward, games: 1 }),
         recentActivity: [activityItem, ...prev.recentActivity].slice(0, 12),
       };
       const unlockedBadges = evaluateBadges(draft);
@@ -221,7 +241,11 @@ export function AppProvider({ children }) {
         correctAnswers: prevStats.correctAnswers + (isCorrect ? 1 : 0),
         incorrectAnswers: prevStats.incorrectAnswers + (isCorrect ? 0 : 1),
       };
-      return { ...prev, stats };
+      const weeklyActivity = bumpWeekly(prev.weeklyActivity, {
+        attempted: 1,
+        correct: isCorrect ? 1 : 0,
+      });
+      return { ...prev, stats, weeklyActivity };
     });
   }, []);
 
