@@ -52,11 +52,11 @@ const GAMES = [
   },
   {
     id: 'elapsed',
-    title: 'Time Travel',
-    desc: 'Jump ahead 15, 30, or 60 minutes!',
+    title: 'Before & After',
+    desc: '15 & 30-min jumps with clock demos!',
     emoji: '🚀',
     tone: 'card-purple',
-    stars: '12',
+    stars: '10–15',
   },
 ];
 
