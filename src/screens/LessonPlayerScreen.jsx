@@ -204,6 +204,51 @@ export default function LessonPlayerScreen({ lesson, onClose, onSelectLesson }) 
           hapticsEnabled={state.settings.haptics}
         />
 
+        {/* Colorful clock illustration cards grid */}
+        {step.visualGrid && step.visualGrid.length > 0 && (
+          <div style={{ marginTop: 14 }}>
+            <div style={{ fontSize: 11, fontWeight: 800, color: '#9288B0', marginBottom: 8 }}>
+              TAP A CLOCK ILLUSTRATION TO EXPLORE:
+            </div>
+            <div className="grid-2" style={{ gap: 10 }}>
+              {step.visualGrid.map((card) => {
+                const active = timesMatch(clockTime, card);
+                return (
+                  <button
+                    key={card.label}
+                    type="button"
+                    onClick={() => {
+                      playTap(state.settings.sound);
+                      setClockTime({ hour: card.hour, minute: card.minute });
+                    }}
+                    style={{
+                      padding: '10px 8px',
+                      borderRadius: 20,
+                      background: card.bg,
+                      border: `3px solid ${active ? '#7C3AED' : card.border}`,
+                      boxShadow: active ? '0 4px 0 #C4B5FD' : '0 3px 0 rgba(59,51,85,0.08)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 4,
+                      transform: active ? 'scale(1.03)' : 'none',
+                      transition: 'all 0.16s cubic-bezier(0.34,1.56,0.64,1)',
+                    }}
+                  >
+                    <AnalogClock hour={card.hour} minute={card.minute} size={86} />
+                    <span className="display" style={{ fontSize: 16, fontWeight: 700, color: '#3B3355' }}>
+                      {card.label}
+                    </span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: '#635B80' }}>
+                      {card.word}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Visual quick-tap examples */}
         {step.examples && step.examples.length > 0 && (
           <div style={{ marginTop: 12 }}>
