@@ -1419,3 +1419,77 @@ html[data-theme='dark'] .screen-sub {
 html[data-theme='dark'] .decor-blob {
   opacity: 0.16;
 }
+
+/* ================================================================
+   Small Android Screen Support (320px–370px narrow phones)
+   ================================================================ */
+@media (max-width: 370px) {
+  .app-content {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .topbar {
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 5px;
+  }
+
+  .topbar-title {
+    font-size: 15px;
+  }
+
+  .topbar-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .stat-pill {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .screen-banner {
+    padding: 14px 12px 14px 14px;
+  }
+
+  .screen-banner-title {
+    font-size: 20px;
+  }
+
+  .screen-banner-mascot svg {
+    width: 78px;
+    height: 78px;
+  }
+
+  .nav-item {
+    font-size: 10.5px;
+    min-height: 52px;
+  }
+
+  .nav-item-icon {
+    width: 34px;
+    height: 28px;
+  }
+
+  .card {
+    padding: 13px;
+  }
+
+  .choice-btn {
+    font-size: 15.5px;
+    min-height: 52px;
+    padding: 10px 8px;
+  }
+
+  .digital-clock {
+    font-size: 27px;
+    padding: 9px 16px;
+  }
+}
