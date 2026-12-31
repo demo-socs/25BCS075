@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Lightbulb, RotateCcw, Star } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lightbulb, RotateCcw, Star, Volume2 } from 'lucide-react';
 import AnalogClock from '../clock/AnalogClock';
 import ProgressBar from '../common/ProgressBar';
 import ClockMascot from '../common/ClockMascot';
 import { useApp } from '../../context/AppContext';
 import { from24Hour, shuffle } from '../../utils/timeHelpers';
-import { playCorrect, playTap, playWrong } from '../../utils/sound';
+import { playCorrect, playTap, playWrong, speakText } from '../../utils/sound';
 import { hapticError, hapticSuccess } from '../../utils/haptics';
 
 const TOTAL_ROUNDS = 5;
@@ -208,16 +208,32 @@ export default function DurationChallengeGame({ difficulty = 'easy', onExit }) {
           >
             {question.activity.emoji} Activity Time
           </span>
-          <button
-            type="button"
-            className="chip yellow"
-            onClick={() => {
-              playTap(state.settings.sound);
-              setShowSteps((s) => !s);
-            }}
-          >
-            <Lightbulb size={13} /> {showSteps ? 'Hide Steps' : 'Step Hint'}
-          </button>
+          <div className="row" style={{ gap: 6 }}>
+            <button
+              type="button"
+              className="icon-btn"
+              style={{ width: 34, height: 34 }}
+              aria-label="Read question aloud"
+              onClick={() =>
+                speakText(
+                  `You started ${question.activity.label} at ${fmtTime(question.start)} and finished at ${fmtTime(question.end)}. How long did it take?`,
+                  state.settings.sound
+                )
+              }
+            >
+              <Volume2 size={16} />
+            </button>
+            <button
+              type="button"
+              className="chip yellow"
+              onClick={() => {
+                playTap(state.settings.sound);
+                setShowSteps((s) => !s);
+              }}
+            >
+              <Lightbulb size={13} /> {showSteps ? 'Hide Steps' : 'Step Hint'}
+            </button>
+          </div>
         </div>
 
         <h3 className="display" style={{ margin: '0 0 12px', fontSize: 18, color: '#3B3355', lineHeight: 1.3 }}>

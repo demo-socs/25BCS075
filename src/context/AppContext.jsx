@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { BADGES } from '../data/badges';
 import { todayKey } from '../utils/timeHelpers';
-import { playFanfare } from '../utils/sound';
+import { playFanfare, setAudioConfig } from '../utils/sound';
 import { hapticSuccess } from '../utils/haptics';
 
 const STORAGE_KEY = 'clockwise_kids_state_v1';
@@ -17,6 +17,8 @@ const DEFAULT_STATE = {
   },
   settings: {
     sound: true,
+    voice: true,
+    volume: 0.8,
     haptics: true,
     use24Hour: false,
   },
@@ -118,6 +120,15 @@ export function AppProvider({ children }) {
       // Running in web browser
     }
   }, []);
+
+  // Sync audio master volume, mute & voice preferences
+  useEffect(() => {
+    setAudioConfig({
+      enabled: state.settings.sound,
+      volume: state.settings.volume ?? 0.8,
+      voice: state.settings.voice ?? true,
+    });
+  }, [state.settings.sound, state.settings.volume, state.settings.voice]);
 
   // Persist to localStorage whenever state changes
   useEffect(() => {
@@ -268,6 +279,14 @@ export function AppProvider({ children }) {
     }));
   }, []);
 
+  const setVolume = useCallback((vol) => {
+    const safe = Math.max(0, Math.min(1, Number(vol)));
+    setState((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, volume: safe, sound: safe > 0 },
+    }));
+  }, []);
+
   const resetProgress = useCallback(() => {
     setState({
       ...DEFAULT_STATE,
@@ -294,6 +313,7 @@ export function AppProvider({ children }) {
     updateProfile,
     setDailyGoal,
     toggleSetting,
+    setVolume,
     resetProgress,
   }), [
     state,
@@ -309,6 +329,7 @@ export function AppProvider({ children }) {
     updateProfile,
     setDailyGoal,
     toggleSetting,
+    setVolume,
     resetProgress,
   ]);
 

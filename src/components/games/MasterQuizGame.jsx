@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, RotateCcw, Star, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, RotateCcw, Star, Volume2, XCircle } from 'lucide-react';
 import AnalogClock from '../clock/AnalogClock';
 import ProgressBar from '../common/ProgressBar';
 import ClockMascot from '../common/ClockMascot';
 import { useApp } from '../../context/AppContext';
-import { playCorrect, playTap, playWrong } from '../../utils/sound';
+import { playCorrect, playTap, playWrong, speakText } from '../../utils/sound';
 import { hapticError, hapticSuccess } from '../../utils/haptics';
 
 const QUESTIONS = [
@@ -253,9 +253,19 @@ export default function MasterQuizGame({ onExit }) {
 
       {/* Question Card */}
       <div className="card" style={{ textAlign: 'center', padding: 18 }}>
-        <span className="chip blue" style={{ marginBottom: 10 }}>
-          {q.emoji} {q.topic}
-        </span>
+        <div className="row-between" style={{ marginBottom: 10 }}>
+          <span className="chip blue">
+            {q.emoji} {q.topic}
+          </span>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Read question aloud"
+            onClick={() => speakText(q.question, state.settings.sound)}
+          >
+            <Volume2 size={17} />
+          </button>
+        </div>
 
         <h3 className="display" style={{ margin: '0 0 12px', fontSize: 19, color: '#3B3355', lineHeight: 1.28 }}>
           {q.question}

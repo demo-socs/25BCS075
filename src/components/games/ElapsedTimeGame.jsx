@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Eye, RotateCcw, Star } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Eye, RotateCcw, Star, Volume2 } from 'lucide-react';
 import AnalogClock from '../clock/AnalogClock';
 import DigitalReadout from '../clock/DigitalReadout';
 import ProgressBar from '../common/ProgressBar';
@@ -12,7 +12,7 @@ import {
   timeToWords,
   timesMatch,
 } from '../../utils/timeHelpers';
-import { playCorrect, playTap, playWrong } from '../../utils/sound';
+import { playCorrect, playTap, playWrong, speakText } from '../../utils/sound';
 import { hapticError, hapticSuccess } from '../../utils/haptics';
 
 const TOTAL_ROUNDS = 5;
@@ -194,16 +194,29 @@ export default function ElapsedTimeGame({ difficulty = 'easy', onExit }) {
           <span className={`chip ${challenge.direction === 'after' ? 'green' : 'pink'}`}>
             {challenge.direction === 'after' ? '⏩ AFTER (+)' : '⏪ BEFORE (−)'} {jumpLabel}
           </span>
-          <button
-            type="button"
-            className="chip blue"
-            onClick={() => {
-              playTap(state.settings.sound);
-              setShowDemo((d) => !d);
-            }}
-          >
-            <Eye size={13} /> {showDemo ? 'Hide Demo' : 'Show Demo'}
-          </button>
+          <div className="row" style={{ gap: 6 }}>
+            <button
+              type="button"
+              className="icon-btn"
+              style={{ width: 34, height: 34 }}
+              aria-label="Read question aloud"
+              onClick={() =>
+                speakText(`What time is ${jumpLabel} ${challenge.direction} ${fmt(challenge.start)}?`, state.settings.sound)
+              }
+            >
+              <Volume2 size={16} />
+            </button>
+            <button
+              type="button"
+              className="chip blue"
+              onClick={() => {
+                playTap(state.settings.sound);
+                setShowDemo((d) => !d);
+              }}
+            >
+              <Eye size={13} /> {showDemo ? 'Hide Demo' : 'Show Demo'}
+            </button>
+          </div>
         </div>
 
         <h3 className="display" style={{ margin: '0 0 10px', fontSize: 19, color: '#3B3355', lineHeight: 1.25 }}>
