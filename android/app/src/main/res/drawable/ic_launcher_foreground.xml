@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer golden rim -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z" />
+    <!-- Warm cream clock face -->
+    <path
+        android:fillColor="#FFFDF9"
+        android:pathData="M54,28 A26,26 0 1,1 53.99,28 Z" />
+    <!-- Cardinal hour dots (12, 3, 6, 9) -->
+    <path android:fillColor="#7C3AED" android:pathData="M54,32 A2.2,2.2 0 1,1 53.99,32 Z" />
+    <path android:fillColor="#7C3AED" android:pathData="M74,52 A2.2,2.2 0 1,1 73.99,52 Z" />
+    <path android:fillColor="#7C3AED" android:pathData="M54,72 A2.2,2.2 0 1,1 53.99,72 Z" />
+    <path android:fillColor="#7C3AED" android:pathData="M34,52 A2.2,2.2 0 1,1 33.99,52 Z" />
+    <!-- Hour hand (short, pink) pointing ~10 -->
+    <path
+        android:strokeColor="#EC4899"
+        android:strokeWidth="4.6"
+        android:strokeLineCap="round"
+        android:pathData="M54,54 L42,46" />
+    <!-- Minute hand (long, green) pointing ~2 -->
+    <path
+        android:strokeColor="#10B981"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M54,54 L67,41" />
+    <!-- Center pin -->
+    <path android:fillColor="#F59E0B" android:pathData="M54,50.5 A3.5,3.5 0 1,1 53.99,50.5 Z" />
+    <!-- Rosy cheeks -->
+    <path android:fillColor="#FBCFE8" android:pathData="M43,61 A2.8,1.9 0 1,1 42.99,61 Z" />
+    <path android:fillColor="#FBCFE8" android:pathData="M65,61 A2.8,1.9 0 1,1 64.99,61 Z" />
+    <!-- Cute smile -->
+    <path
+        android:strokeColor="#3B3355"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M46,64 Q54,71 62,64" />
+</vector>
